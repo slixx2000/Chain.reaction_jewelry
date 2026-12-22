@@ -98,7 +98,7 @@
                   <button type="submit" class="block w-full text-left px-5 py-3 caps text-ivory/80 hover:bg-ivory hover:text-obsidian bg-transparent border-none cursor-pointer transition-colors">Logout</button>
                 </form>
 
-                {% if user.is_superuser %}
+                {% if perms.item.add_item %}
                   <a href="{% url 'item:new_item' %}" class="block px-5 py-3 caps text-ivory/80 hover:bg-ivory hover:text-obsidian transition-colors">Add Item</a>
                   <a href="{% url 'dashboard:index' %}" class="block px-5 py-3 caps text-ivory/80 hover:bg-ivory hover:text-obsidian transition-colors">Dashboard</a>
                 {% endif %}

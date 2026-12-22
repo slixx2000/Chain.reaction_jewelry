@@ -205,6 +205,20 @@ class RateLimitTests(TestCase):
                                           'password1': 'sw9fj2mfk3', 'password2': 'sw9fj2mfk3'})
         self.assertEqual(response.status_code, 429)
 
+    def test_customers_behind_the_proxy_are_counted_separately(self):
+        url = reverse('core:login')
+
+        def attempt(n, forwarded):
+            return self.client.post(url, {'username': f'u{n}', 'password': 'wrong'},
+                                    headers={'x-forwarded-for': forwarded}).status_code
+
+        for n in range(10):
+            attempt(n, '41.0.0.1')
+        # A made-up leading entry must not buy a fresh allowance.
+        self.assertEqual(attempt(11, '9.9.9.9, 41.0.0.1'), 429)
+        self.assertEqual(attempt(12, '41.0.0.2'), 200)
+        self.assertEqual(attempt(13, 'not-an-address'), 200)
+
     def test_the_429_page_explains_itself(self):
         User.objects.create_user('ada', password='x')
         url = reverse('core:login')

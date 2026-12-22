@@ -33,6 +33,14 @@ class BilaError(Exception):
     """Any failure talking to Bila. The message is safe to log, not to display raw."""
 
 
+class BilaUncertain(BilaError):
+    """Bila may have acted on the request even though we got no usable answer.
+
+    A timeout after sending is the typical case: the customer's phone can still
+    ring. Never treat this as "nothing was charged" — ask Bila again later.
+    """
+
+
 def normalise_phone(raw):
     """Return a Zambian MSISDN as 260XXXXXXXXX, or raise ValueError."""
     digits = ''.join(ch for ch in raw if ch.isdigit())
@@ -73,13 +81,18 @@ def _request(method, path, **kwargs):
             headers={'x-api-key': api_key, 'Content-Type': 'application/json'},
             **kwargs,
         )
-    except requests.RequestException as exc:
+    except requests.ConnectTimeout as exc:  # Never got through, so nothing was sent.
         raise BilaError(f'Could not reach Bila: {exc}') from exc
+    except requests.RequestException as exc:
+        raise BilaUncertain(f'No answer from Bila: {exc}') from exc
+
+    if response.status_code >= 500 or response.status_code == 408:
+        raise BilaUncertain(f'Bila returned HTTP {response.status_code}')
 
     try:
         payload = response.json()
     except ValueError:
-        raise BilaError(f'Bila returned a non-JSON {response.status_code} response.')
+        raise BilaUncertain(f'Bila returned a non-JSON {response.status_code} response.')
 
     if not response.ok:
         message = payload.get('message') or f'HTTP {response.status_code}'

@@ -54,10 +54,12 @@ Four apps, all mounted in `chainreaction/urls.py`:
   `User`, `is_sold` flag, `price` as `DecimalField`, `ImageField` under
   `media/item_images/`). CRUD views scope edit/delete with
   `get_object_or_404(Item, pk=pk, created_by=request.user)` — that ownership
-  filter *is* the authorization check. `delete` is `@require_POST`; link to it
+  filter *is* the authorization check. Creating needs the `item.add_item`
+  permission, because signup is open to the public. `delete` is `@require_POST`; link to it
   from a form, never an `<a>`.
 - **cart** — session-backed, no models. `cart/cart.py` holds the `Cart` class
-  storing `{item_id: {'quantity': n}}` under session key `cart_key`.
+  storing `{item_id: {'quantity': 1}}` under session key `cart_key`. Pieces are
+  one of a kind, so there is deliberately no quantity control.
 - **dashboard** — one view: the logged-in user's own items.
 - **orders** — checkout, `Order`/`OrderItem`, and the Bila integration.
 
@@ -85,10 +87,15 @@ requests. Keep it that way.
 
 1. `checkout` re-reads prices and availability **from the database** — the
    session cart is the customer's and is never trusted for money — then creates
-   a `pending` Order with price snapshots on each `OrderItem`.
+   a `pending` Order with price snapshots on each `OrderItem`. A pending order
+   holds its pieces for `services.HOLD_MINUTES`; a hold can lapse before a late
+   PIN, so a payment for an already-sold piece is still recorded as paid and the
+   seller alert says a refund is needed.
 2. `services.start_payment` POSTs to `/collections/mobile-money`, which pushes a
    PIN prompt to the customer's handset. Bila's response is already a status, so
-   it is fed straight into `apply_collection_status`.
+   it is fed straight into `apply_collection_status`. `BilaUncertain` (timeout,
+   5xx) leaves the order pending because the prompt may have gone out; only a
+   definite `BilaError` may mark it failed.
 3. Settlement arrives twice — by webhook and by the status page polling
    `orders:state`. `apply_collection_status` is idempotent and guards on
    `order.is_settled`; **the first terminal state wins**. Any new path into it
@@ -169,8 +176,7 @@ partial include itself and blew the stack.
   restate it.
 - Partials carry the repeated markup — reuse them instead of copying:
   `core/_form.html` (form body), `item/_card.html` (product card with badge and
-  sold state), `core/_placeholder.html` (missing photo),
-  `cart/_quantity_controls.html` (stepper, rendered twice per row).
+  sold state), `core/_placeholder.html` (missing photo).
 - `ItemForm` serves both create and edit; there is no separate edit form.
 - All URL namespaces are set (`core:`, `item:`, `cart:`, `dashboard:`); always
   reverse with the namespace.

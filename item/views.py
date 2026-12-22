@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import render, get_object_or_404, redirect
@@ -50,7 +50,9 @@ def detail(request, pk):
         'related_items': related_items,
     })
 
+# Signup is open to anyone, so being logged in is not enough to sell here.
 @login_required
+@permission_required('item.add_item', raise_exception=True)
 def new_item(request):
     if request.method == 'POST':
         form = ItemForm(request.POST, request.FILES)

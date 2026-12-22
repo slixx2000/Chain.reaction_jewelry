@@ -48,6 +48,10 @@
           <span class="text-ivory">ZMW {{ order.total|floatformat:2 }}</span>.
         </p>
         <p class="text-sm text-ivory/40 mt-4">This page updates on its own — no need to refresh.</p>
+        <p class="text-sm text-ivory/60 mt-4">
+          No prompt, or the wrong number? Wait {{ hold_minutes }} minutes, then try again from your bag.
+          If you have already approved it, please don't pay twice.
+        </p>
       {% endif %}
 
       <p class="caps text-[10px] text-ivory/30 mt-8">

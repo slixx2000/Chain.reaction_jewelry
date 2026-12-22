@@ -13,10 +13,12 @@
           <p class="caps text-antique mb-4">Your stock</p>
           <h1 class="font-display text-4xl sm:text-5xl">Jewelry drawer.</h1>
         </div>
+        {% if perms.item.add_item %}
         <a href="{% url 'item:new_item' %}"
            class="caps px-8 py-4 bg-ivory text-obsidian hover:bg-antique transition-colors">
           Add item
         </a>
+        {% endif %}
       </div>
 
       <dl class="grid grid-cols-3 gap-4 mt-10 pt-6 border-t border-ivory/15">
@@ -91,10 +93,12 @@
     {% else %}
       <div class="py-16 sm:py-24 text-center border border-ivory/15">
         <p class="text-ivory-dim mb-8">Nothing listed yet.</p>
+        {% if perms.item.add_item %}
         <a href="{% url 'item:new_item' %}"
            class="inline-block caps px-12 py-4 bg-ivory text-obsidian hover:bg-antique transition-colors">
           List your first piece
         </a>
+        {% endif %}
       </div>
     {% endif %}
   </div>

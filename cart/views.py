@@ -57,14 +57,3 @@ def remove_from_cart(request, item_id):
     item = get_object_or_404(Item, id=item_id)
     Cart(request).remove(item)
     return redirect('cart:cart_summary')
-
-
-@require_POST
-def update_cart_item(request, item_id):
-    item = get_object_or_404(Item, id=item_id)
-    try:
-        quantity = int(request.POST.get('quantity', 1))
-    except (TypeError, ValueError):
-        quantity = 1
-    Cart(request).update(item, quantity)
-    return redirect('cart:cart_summary')

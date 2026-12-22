@@ -234,3 +234,21 @@ class ItemAdminTests(TestCase):
             'description': '', 'price': '75.00',
         })
         self.assertEqual(Item.objects.get(name='New Piece').created_by, self.admin)
+
+
+class ListingPermissionTests(TestCase):
+    """Signup is public, so an account alone must not be able to sell here."""
+
+    def post_as(self, user):
+        self.client.force_login(user)
+        return self.client.post(reverse('item:new_item'), {
+            'category': Category.objects.create(name='Rings').pk, 'name': 'Gold Band', 'price': '10',
+        })
+
+    def test_a_customer_cannot_list_an_item(self):
+        self.assertEqual(self.post_as(User.objects.create_user('ada')).status_code, 403)
+        self.assertFalse(Item.objects.exists())
+
+    def test_the_owner_can(self):
+        self.assertEqual(self.post_as(User.objects.create_superuser('owner')).status_code, 302)
+        self.assertEqual(Item.objects.get().name, 'Gold Band')

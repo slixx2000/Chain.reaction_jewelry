@@ -3,8 +3,9 @@ import hmac
 import json
 import time
 from decimal import Decimal
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
+import requests
 from django.contrib.auth.models import User
 from django.core import mail
 from django.core.management import call_command
@@ -38,6 +39,31 @@ class PhoneTests(TestCase):
     def test_unknown_prefix_is_rejected(self):
         with self.assertRaises(ValueError):
             bila.detect_operator('260217123456')
+
+
+@override_settings(BILA_API_KEY='sk_test_x')
+class BilaFailureTests(TestCase):
+    """Only a definite "no" may be reported to a customer as not charged."""
+
+    def failure(self, **mock):
+        with patch('orders.bila.requests.request', **mock):
+            with self.assertRaises(bila.BilaError) as caught:
+                bila.get_collection('CR-X')
+        return caught.exception
+
+    def test_timeouts_and_server_errors_are_uncertain(self):
+        broken = Mock(status_code=502, ok=False)
+        garbled = Mock(status_code=200, ok=True)
+        garbled.json.side_effect = ValueError
+        for mock in ({'side_effect': requests.ReadTimeout()}, {'side_effect': requests.ConnectionError()},
+                     {'return_value': broken}, {'return_value': garbled}):
+            self.assertIsInstance(self.failure(**mock), bila.BilaUncertain, mock)
+
+    def test_rejections_and_failed_connections_are_definite(self):
+        rejected = Mock(status_code=400, ok=False)
+        rejected.json.return_value = {'message': 'bad wallet'}
+        for mock in ({'side_effect': requests.ConnectTimeout()}, {'return_value': rejected}):
+            self.assertNotIsInstance(self.failure(**mock), bila.BilaUncertain, mock)
 
 
 @override_settings(BILA_WEBHOOK_SECRET=SECRET)
@@ -118,8 +144,8 @@ class OrderFlowTests(TestCase):
         session.save()
 
         self.checkout()
-        self.assertEqual(Order.objects.get().total, Decimal('451.50'))
-        self.assertEqual(initiate.call_args.kwargs['amount'], Decimal('451.50'))
+        self.assertEqual(Order.objects.get().total, Decimal('150.50'))
+        self.assertEqual(initiate.call_args.kwargs['amount'], Decimal('150.50'))
 
     @patch('orders.services.bila.initiate_collection')
     def test_successful_payment_marks_item_sold_and_clears_bag(self, initiate):
@@ -154,6 +180,71 @@ class OrderFlowTests(TestCase):
         self.assertEqual(order.status, Order.Status.FAILED)
         self.item.refresh_from_db()
         self.assertFalse(self.item.is_sold)
+
+    @patch('orders.services.bila.get_collection', return_value={'status': 'successful'})
+    @patch('orders.services.bila.initiate_collection', side_effect=bila.BilaUncertain('timed out'))
+    def test_payment_after_a_timeout_is_still_recorded(self, initiate, get_collection):
+        """The prompt can reach the phone even though Bila never answered us."""
+        self.checkout()
+        order = Order.objects.get()
+        self.assertEqual(order.status, Order.Status.PENDING)
+
+        self.client.get(reverse('orders:status', args=[order.reference]))
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PAID)
+
+    def stranger_checkout(self):
+        stranger = self.client_class()
+        stranger.post(reverse('cart:add_to_cart', args=[self.item.id]))
+        return stranger.post(reverse('orders:checkout'), {
+            'full_name': 'Ben Phiri', 'email': '', 'phone': '0967123456',
+            'delivery_address': 'Kitwe',
+        })
+
+    @patch('orders.services.bila.initiate_collection', return_value={'id': 'c', 'status': 'pending'})
+    def test_a_piece_being_paid_for_cannot_be_bought_by_someone_else(self, initiate):
+        self.checkout()
+        self.assertRedirects(self.stranger_checkout(), reverse('cart:cart_summary'))
+        self.assertEqual(Order.objects.count(), 1)
+        self.assertEqual(initiate.call_count, 1)
+
+    @patch('orders.services.bila.get_collection', return_value={'status': 'pending'})
+    @patch('orders.services.bila.initiate_collection', return_value={'id': 'c', 'status': 'pending'})
+    def test_checking_out_again_returns_to_the_open_payment(self, initiate, get_collection):
+        self.checkout()
+        response = self.checkout()
+        self.assertRedirects(
+            response, reverse('orders:status', args=[Order.objects.get().reference]))
+        self.assertEqual(initiate.call_count, 1)
+
+    @patch('orders.services.bila.initiate_collection')
+    def test_a_failed_payment_frees_the_piece_at_once(self, initiate):
+        initiate.return_value = {'id': 'c', 'status': 'failed'}
+        self.checkout()
+        initiate.return_value = {'id': 'c', 'status': 'pending'}
+        self.stranger_checkout()
+        self.assertEqual(Order.objects.count(), 2)
+
+    @override_settings(ORDER_NOTIFY_EMAILS=['shop@example.com'])
+    @patch('orders.services.bila.initiate_collection', return_value={'id': 'c', 'status': 'pending'})
+    def test_a_late_payment_for_a_sold_piece_tells_the_shop_to_refund(self, initiate):
+        self.checkout()
+        first = Order.objects.get()
+        Order.objects.update(created_at=timezone.now() - timezone.timedelta(
+            minutes=services.HOLD_MINUTES + 1))
+        self.stranger_checkout()  # The hold lapsed, so this is allowed.
+        second = Order.objects.exclude(pk=first.pk).get()
+
+        with self.captureOnCommitCallbacks(execute=True):
+            services.apply_collection_status(second, {'status': 'successful'})
+            services.apply_collection_status(first, {'status': 'successful'})
+
+        first.refresh_from_db()
+        self.assertEqual(first.status, Order.Status.PAID)  # Money really arrived.
+        alerts = [m for m in mail.outbox if m.to == ['shop@example.com']]
+        self.assertNotIn('REFUND', alerts[0].subject)
+        self.assertIn('REFUND NEEDED', alerts[1].subject)
+        self.assertIn('Gold Band', alerts[1].body)
 
     def test_checkout_blocks_an_already_sold_item(self):
         self.item.is_sold = True

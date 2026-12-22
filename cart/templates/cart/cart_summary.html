@@ -41,20 +41,17 @@
                     <span class="caps text-antique whitespace-nowrap">{{ cart_item.total_price|floatformat:2 }}</span>
                   </div>
 
-                  <p class="text-sm text-ivory/40 mt-2">ZMW {{ cart_item.item.price|floatformat:2 }} each</p>
-
                   {% if cart_item.item.is_sold %}
                     <p class="caps text-[10px] text-burgundy mt-3">Sold since you added it — please remove</p>
                   {% endif %}
 
-                  {# Controls sit under the details on phones, beside them from sm up. #}
-                  <div class="flex sm:hidden items-center gap-4 mt-4">
-                    {% include 'cart/_quantity_controls.html' %}
-                  </div>
-                </div>
-
-                <div class="hidden sm:flex items-center gap-5 self-center">
-                  {% include 'cart/_quantity_controls.html' %}
+                  <form method="post" action="{% url 'cart:remove_from_cart' cart_item.item.id %}" class="mt-4">
+                    {% csrf_token %}
+                    <button type="submit" aria-label="Remove {{ cart_item.item.name }}"
+                            class="caps text-[10px] py-2 text-ivory/60 hover:text-burgundy-light transition-colors underline underline-offset-4">
+                      Remove
+                    </button>
+                  </form>
                 </div>
               </div>
             </article>

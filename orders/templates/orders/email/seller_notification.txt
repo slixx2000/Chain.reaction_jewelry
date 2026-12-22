@@ -1,4 +1,8 @@
-Paid order {{ order.reference }} — ZMW {{ order.total|floatformat:2 }}
+{% if already_sold %}STOP: ALREADY SOLD BEFORE THIS PAYMENT ARRIVED
+{% for name in already_sold %}  {{ name }}
+{% endfor %}Check your stock, then contact the customer and refund if you cannot supply it.
+
+{% endif %}Paid order {{ order.reference }} — ZMW {{ order.total|floatformat:2 }}
 
 PACK
 {% for line in lines %}  {{ line.quantity }} x {{ line.name }} — ZMW {{ line.subtotal|floatformat:2 }}

@@ -29,10 +29,14 @@ def _remember(request, order):
         request.session[SESSION_ORDERS_KEY] = ([order.reference] + refs)[:20]
 
 
+def _can_view(request, order):
+    owns_it = order.user_id and order.user_id == request.user.id
+    return owns_it or order.reference in request.session.get(SESSION_ORDERS_KEY, [])
+
+
 def _get_visible_order(request, reference):
     order = get_object_or_404(Order, reference=reference)
-    owns_it = order.user_id and order.user_id == request.user.id
-    if owns_it or reference in request.session.get(SESSION_ORDERS_KEY, []):
+    if _can_view(request, order):
         return order
     raise Http404
 
@@ -65,6 +69,15 @@ def checkout(request):
         except services.OutOfStock as exc:
             messages.error(request, f'Sold while you were checking out: {exc}. Please remove it from your bag.')
             return redirect('cart:cart_summary')
+        except services.OnHold as exc:
+            # Their own open payment: go back to it, never send a second prompt.
+            if _can_view(request, exc.order):
+                messages.info(request, 'You already have a payment open for this. Check your phone.')
+                return redirect('orders:status', reference=exc.order.reference)
+            messages.error(
+                request, f'Someone else is paying for this right now: {exc}. '
+                         f'If they do not finish, it frees up within {services.HOLD_MINUTES} minutes.')
+            return redirect('cart:cart_summary')
         except ValueError as exc:
             messages.error(request, str(exc))
             return redirect('cart:cart_summary')
@@ -73,6 +86,10 @@ def checkout(request):
 
         try:
             services.start_payment(order)
+        except bila.BilaUncertain as exc:
+            # The prompt may be on their phone already. Stay pending: the status
+            # page, the webhook and reconcile_orders all ask Bila what happened.
+            logger.error('Payment start unconfirmed for %s: %s', order.reference, exc)
         except bila.BilaError as exc:
             logger.error('Payment start failed for %s: %s', order.reference, exc)
             order.status = Order.Status.FAILED
@@ -97,7 +114,9 @@ def order_status(request, reference):
         if len(cart):
             cart.clear()
 
-    return render(request, 'orders/order_status.html', {'order': order})
+    return render(request, 'orders/order_status.html', {
+        'order': order, 'hold_minutes': services.HOLD_MINUTES,
+    })
 
 
 @ratelimit(key='ip', rate='30/m', block=True)
