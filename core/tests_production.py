@@ -2,6 +2,7 @@
 import tempfile
 from decimal import Decimal
 from io import BytesIO
+from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.core import mail
@@ -49,6 +50,20 @@ class PasswordResetTests(TestCase):
         response = self.client.post(reverse('core:password_reset'), {'email': 'nobody@example.com'})
         self.assertRedirects(response, reverse('core:password_reset_done'))
         self.assertEqual(len(mail.outbox), 0)
+
+    def test_login_accepts_username_or_email(self):
+        def log_in(name, password='old-password'):
+            self.client.logout()
+            self.client.post(reverse('core:login'), {'username': name, 'password': password})
+            return self.client.session.get('_auth_user_id')
+
+        self.assertEqual(log_in('ada'), str(self.user.pk))
+        self.assertEqual(log_in('Ada@Example.com'), str(self.user.pk))
+        self.assertIsNone(log_in('ada@example.com', 'wrong'))
+        self.assertIsNone(log_in('nobody@example.com'))
+        # An address shared by two accounts picks neither.
+        User.objects.create_user('ada2', 'ada@example.com', 'old-password')
+        self.assertIsNone(log_in('ada@example.com'))
 
     def test_login_page_offers_the_reset_route(self):
         self.assertContains(self.client.get(reverse('core:login')), reverse('core:password_reset'))
@@ -186,6 +201,11 @@ class RateLimitTests(TestCase):
     def setUp(self):
         from django.core.cache import cache
         cache.clear()   # LocMemCache persists between tests
+        # Limits count in fixed windows. Stop the clock, or a window turning
+        # over halfway through a test hands out a fresh allowance.
+        clock = patch('django_ratelimit.core.time.time', return_value=1_800_000_000)
+        clock.start()
+        self.addCleanup(clock.stop)
 
     def test_login_is_throttled_by_username(self):
         User.objects.create_user('ada', password='right-password')

@@ -23,7 +23,27 @@ class StyledFormMixin:
 
 
 class LoginForm(StyledFormMixin, AuthenticationForm):
-    pass
+    """Accepts an email address in the username box, since that is what people type."""
+
+    error_messages = AuthenticationForm.error_messages | {
+        'invalid_login': "Those details don't match an account. Check your username or "
+                         'email, and your password. Capital letters matter.',
+    }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        field = self.fields['username']
+        field.label = 'Username or email'
+        field.widget.attrs['placeholder'] = field.label
+
+    def clean(self):
+        entered = self.cleaned_data.get('username', '')
+        if '@' in entered:
+            # Only when it points to exactly one account.
+            matches = User.objects.filter(email__iexact=entered)[:2]
+            if len(matches) == 1:
+                self.cleaned_data['username'] = matches[0].username
+        return super().clean()
 
 
 class SignUpForm(StyledFormMixin, UserCreationForm):
