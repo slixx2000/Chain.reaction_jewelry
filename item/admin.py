@@ -62,8 +62,9 @@ class ItemAdmin(admin.ModelAdmin):
         }),
         ('Photo', {
             'fields': ('image', 'large_preview'),
-            'description': 'Square images look best. Cards crop to a landscape strip, so keep the '
-                           'piece centred.',
+            'description': 'Portrait photos look best, around 1200 × 1500 (4:5). Cards trim to that '
+                           'shape, so leave some space around the piece. The product page always '
+                           'shows the whole photo.',
         }),
         ('Record', {
             'fields': ('created_by', 'created_at'),

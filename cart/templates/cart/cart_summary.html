@@ -26,7 +26,7 @@
                 <a href="{% url 'item:detail' pk=cart_item.item.pk %}" class="shrink-0 overflow-hidden group">
                   {% if cart_item.item.image %}
                     <img src="{{ cart_item.item.card_image.url }}" alt="{{ cart_item.item.name }}" loading="lazy"
-                         class="w-24 h-28 sm:w-28 sm:h-32 object-cover group-hover:scale-105 transition-transform duration-700">
+                         class="w-24 sm:w-28 aspect-[4/5] object-cover group-hover:scale-105 transition-transform duration-700">
                   {% else %}
                     <div class="w-24 h-28 sm:w-28 sm:h-32">
                       {% include 'core/_placeholder.html' with label=cart_item.item.name %}

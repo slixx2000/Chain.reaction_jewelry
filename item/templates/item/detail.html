@@ -21,9 +21,9 @@
         <div class="relative overflow-hidden">
           {% if item.image %}
             <img src="{{ item.image.url }}" alt="{{ item.name }}"
-                 class="w-full h-[55vh] md:h-[78vh] object-cover {% if item.is_sold %}grayscale opacity-40{% endif %}">
+                 class="w-full aspect-[4/5] md:aspect-auto md:h-[78vh] object-contain bg-charcoal {% if item.is_sold %}grayscale opacity-40{% endif %}">
           {% else %}
-            <div class="h-[55vh] md:h-[78vh] {% if item.is_sold %}opacity-40{% endif %}">
+            <div class="aspect-[4/5] md:aspect-auto md:h-[78vh] {% if item.is_sold %}opacity-40{% endif %}">
               {% include 'core/_placeholder.html' with label=item.name note="Product shot · 1200 × 1500" %}
             </div>
           {% endif %}

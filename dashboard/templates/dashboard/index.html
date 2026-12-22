@@ -45,10 +45,10 @@
               <div class="relative overflow-hidden">
                 {% if item.image %}
                   <img src="{{ item.card_image.url }}" alt="{{ item.name }}" loading="lazy"
-                       class="w-full h-52 sm:h-72 object-cover transition-transform duration-700
+                       class="w-full aspect-[4/5] object-cover transition-transform duration-700
                               {% if item.is_sold %}grayscale opacity-40{% else %}group-hover:scale-105{% endif %}">
                 {% else %}
-                  <div class="h-52 sm:h-72 {% if item.is_sold %}opacity-40{% endif %}">
+                  <div class="aspect-[4/5] {% if item.is_sold %}opacity-40{% endif %}">
                     {% include 'core/_placeholder.html' with label=item.name %}
                   </div>
                 {% endif %}
