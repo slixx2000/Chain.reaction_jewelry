@@ -42,3 +42,5 @@ htmlcov/
 
 # Local design references (kept on disk, not in the repo)
 stitch_*/
+# Built in the Dockerfile; development uses the Tailwind script instead.
+static/site.css

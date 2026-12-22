@@ -1,6 +1,8 @@
+import re
 import tempfile
 from decimal import Decimal
 from io import BytesIO
+from urllib.parse import parse_qs, urlparse
 
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -307,3 +309,15 @@ class ProductDetailTests(TestCase):
         response = self.client.get(url)
         self.assertEqual(response['Content-Type'], 'image/jpeg')
         self.assertEqual(Image.open(BytesIO(response.content)).format, 'JPEG')
+
+
+class AskOnWhatsAppTests(TestCase):
+    def test_message_names_the_piece_exactly(self):
+        item = Item.objects.create(
+            category=Category.objects.create(name='Rings'), name='Black & "Gold" Band #2',
+            price=Decimal('95.00'), created_by=User.objects.create_user('seller', password='x'))
+        page = self.client.get(reverse('item:detail', args=[item.pk])).content.decode()
+        link = re.search(r'href="(https://wa\.me/[^"]*)"\s+class="block', page).group(1)
+        text = parse_qs(urlparse(link).query)['text'][0]
+        self.assertEqual(text, 'Hi, I\'d like to ask about the Black & "Gold" Band #2 '
+                               f'(ZMW 95.00): http://testserver/items/{item.pk}/')

@@ -115,7 +115,7 @@
             </p>
           </div>
         {% else %}
-          <form method="post" action="{% url 'cart:add_to_cart' item.id %}" class="js-add-to-cart-form mb-8"
+          <form method="post" action="{% url 'cart:add_to_cart' item.id %}" class="js-add-to-cart-form mb-3"
                 data-item-name="{{ item.name }}" data-item-price="{{ item.price|floatformat:2 }}"
                 data-item-image="{% if item.image %}{{ item.image.url }}{% endif %}">
             {% csrf_token %}
@@ -124,6 +124,11 @@
               Add to Bag
             </button>
           </form>
+          {# autoescape off: urlencode must see the real name, not &amp;. #}
+          <a href="{% include 'core/_whatsapp.txt' %}?text={% autoescape off %}{% filter urlencode:'' %}Hi, I'd like to ask about the {{ item.name }} (ZMW {{ item.price|floatformat:2 }}): {{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endfilter %}{% endautoescape %}"
+             class="block text-center caps py-5 mb-8 border border-ivory/40 text-ivory hover:bg-ivory hover:text-obsidian transition-colors">
+            Ask on WhatsApp
+          </a>
         {% endif %}
 
         <dl class="text-sm border-t border-ivory/15 pt-6 space-y-3">

@@ -40,6 +40,8 @@ SECRET_KEY = os.environ.get(
 DEBUG = env_bool('DJANGO_DEBUG', True)
 TESTING = 'test' in sys.argv
 
+# Gives templates `debug`, which picks the Tailwind script over the built file.
+INTERNAL_IPS = ['127.0.0.1']
 ALLOWED_HOSTS = [h for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h]
 
 # Bila must be able to POST the webhook to us over HTTPS.
@@ -161,6 +163,7 @@ TEMPLATES = [
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
+                'django.template.context_processors.debug',
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
