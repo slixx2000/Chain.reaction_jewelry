@@ -1,0 +1,56 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Delivery{% endblock %}
+{% block description %}Delivery across Zambia: Yango within Lusaka, Platinum Courier Services to other towns, with prices.{% endblock %}
+{% block main_class %}{% endblock %}
+
+{% block content %}
+<div class="px-5 sm:px-8 py-16 sm:py-24">
+  <div class="max-w-2xl mx-auto">
+    <p class="caps text-antique mb-4">Delivery</p>
+    <h1 class="font-display text-4xl sm:text-5xl mb-6">Getting it to you.</h1>
+    <p class="text-ivory-dim mb-10 max-w-lg">
+      The price of a piece does not include delivery. After you pay, we contact
+      you to arrange it.
+    </p>
+    <div class="space-y-12 text-ivory-dim leading-relaxed">
+      <section>
+        <h2 class="font-display text-2xl text-ivory mb-3">In Lusaka</h2>
+        <p>
+          We send by Yango from the centre of town. You pay the driver when it
+          arrives: from <strong class="text-ivory">K35</strong>, more for longer trips.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="font-display text-2xl text-ivory mb-3">Elsewhere in Zambia</h2>
+        <p class="mb-6">
+          We send by Platinum Courier Services. These are their prices for a small
+          parcel from Lusaka, which is what a piece of jewelry normally is.
+        </p>
+        {# Platinum's Lusaka price board, "small" column, effective 1 July 2026. #}
+        <table class="w-full text-sm text-left">
+          <thead class="caps text-ivory/60">
+            <tr class="border-b border-ivory/20">
+              <th scope="col" class="py-3 pr-4 font-normal">Town</th>
+              <th scope="col" class="py-3 font-normal text-right">Price</th>
+            </tr>
+          </thead>
+          <tbody class="align-top">
+            <tr class="border-b border-ivory/10"><td class="py-4 pr-4">Kafue</td><td class="py-4 text-right text-ivory">K40</td></tr>
+            <tr class="border-b border-ivory/10"><td class="py-4 pr-4">Ndola, Kitwe, Luanshya, Kalulushi, Mufulira, Chambishi, Chingola, Chililabombwe, Kasumbalesa, Kabwe, Kapiri, Mumbwa, Mazabuka, Monze, Pemba, Choma, Kalomo, Zimba, Livingstone, Kazungula, TBZ</td><td class="py-4 text-right text-ivory">K50</td></tr>
+            <tr class="border-b border-ivory/10"><td class="py-4 pr-4">Mpongwe, Mkushi, Serenje, Mukando, Nyimba, Katete, Petauke, Sinda, Chipata</td><td class="py-4 text-right text-ivory">K70</td></tr>
+            <tr class="border-b border-ivory/10"><td class="py-4 pr-4">Kaoma, Mongu, Senanga, Mwandi, Katima Mulilo, Sesheke, Solwezi, Kalumbila, Kisasa, Manyama, Chembe, Mansa, Samfya, Kasama, Mpika, Isoka, Chinsali, Nakonde</td><td class="py-4 text-right text-ivory">K100</td></tr>
+            <tr class="border-b border-ivory/10"><td class="py-4 pr-4">Mbala</td><td class="py-4 text-right text-ivory">K130</td></tr>
+          </tbody>
+        </table>
+        <p class="mt-6 text-sm">
+          Platinum sets these prices and can change them. Larger parcels cost
+          more, and handle-with-care parcels are priced at their office. If your town isn't listed,
+          <a href="{% url 'core:contact' %}" class="text-antique hover:underline">ask us</a> before you order.
+        </p>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

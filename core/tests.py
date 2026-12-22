@@ -129,6 +129,10 @@ class HonestCopyTests(TestCase):
     def test_contact_page_makes_no_making_claims(self):
         self.assert_no_making_claims(reverse('core:contact'))
 
+    def test_delivery_page_lists_courier_prices(self):
+        self.assert_no_making_claims(reverse('core:delivery'))
+        self.assertContains(self.client.get(reverse('core:delivery')), 'Livingstone')
+
     def test_sold_detail_page_makes_no_making_claims(self):
         self.item.is_sold = True
         self.item.save()
