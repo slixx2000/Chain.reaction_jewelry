@@ -2,6 +2,11 @@
 
 {% block title %}{{ item.name }}{% endblock %}
 {% block description %}{{ item.description|default:item.name|striptags|truncatechars:150 }}{% endblock %}
+{% block social %}
+    <meta property="og:title" content="{{ item.name }}">
+    <meta property="og:description" content="{% if item.is_sold %}Sold{% else %}ZMW {{ item.price|floatformat:2 }}{% endif %}{% if item.description %} · {{ item.description|striptags|truncatechars:120 }}{% endif %}">
+    {% include 'core/_share_image.html' with piece=item %}
+{% endblock %}
 {% block main_class %}{% endblock %}
 
 {% block content %}

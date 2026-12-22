@@ -54,6 +54,10 @@
     <meta name="description" content="{% block description %}Chain Reaction — a curated jewelry edit. Sourced abroad, brought to Lusaka.{% endblock %}">
     <title>{% block title %}Contemporary Jewelry{% endblock %} | Chain Reaction</title>
     <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+    <meta property="og:site_name" content="Chain Reaction">
+    <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    {# Without og:title and og:description, previews use the title and description above. #}
+    {% block social %}{% endblock %}
     {% block extra_head %}{% endblock %}
 </head>
 <body class="overflow-x-hidden bg-ink text-ivory selection:bg-antique selection:text-obsidian">

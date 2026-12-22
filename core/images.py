@@ -46,6 +46,14 @@ def process(image_field, max_side, quality=QUALITY):
     return ContentFile(buffer.getvalue(), name=f'{stem}.webp')
 
 
+def share_jpeg(image_field):
+    """JPEG bytes for link previews. WhatsApp's WebP support is not documented."""
+    with image_field.open() as source, Image.open(source) as img:
+        buffer = io.BytesIO()
+        img.convert('RGB').save(buffer, format='JPEG', quality=QUALITY)
+    return buffer.getvalue()
+
+
 def full(image_field):
     return process(image_field, FULL_SIZE)
 

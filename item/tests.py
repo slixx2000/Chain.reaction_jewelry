@@ -292,3 +292,18 @@ class ProductDetailTests(TestCase):
         name = photo.image.name
         photo.save()  # Saving again must not re-encode it.
         self.assertEqual(photo.image.name, name)
+
+    def test_shared_links_carry_the_price_and_a_jpeg_photo(self):
+        self.assertNotContains(self.page(), 'og:image')  # No photo, no broken preview.
+
+        buffer = BytesIO()
+        Image.new('RGBA', (900, 1200)).save(buffer, format='PNG')
+        self.item.image = SimpleUploadedFile('band.png', buffer.getvalue(), 'image/png')
+        self.item.save()
+
+        url = reverse('item:share_image', args=[self.item.pk])
+        self.assertContains(self.page(), f'content="http://testserver{url}"')
+        self.assertContains(self.page(), 'content="ZMW 10.00"')
+        response = self.client.get(url)
+        self.assertEqual(response['Content-Type'], 'image/jpeg')
+        self.assertEqual(Image.open(BytesIO(response.content)).format, 'JPEG')
