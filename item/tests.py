@@ -1,11 +1,13 @@
 import tempfile
 from decimal import Decimal
+from io import BytesIO
 
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from PIL import Image
 
 from core.storefront import placements
 from item.models import Category, Item
@@ -232,6 +234,7 @@ class ItemAdminTests(TestCase):
         self.client.post(reverse('admin:item_item_add'), {
             'name': 'New Piece', 'category': self.category.pk,
             'description': '', 'price': '75.00',
+            'photos-TOTAL_FORMS': 0, 'photos-INITIAL_FORMS': 0,
         })
         self.assertEqual(Item.objects.get(name='New Piece').created_by, self.admin)
 
@@ -252,3 +255,40 @@ class ListingPermissionTests(TestCase):
     def test_the_owner_can(self):
         self.assertEqual(self.post_as(User.objects.create_superuser('owner')).status_code, 302)
         self.assertEqual(Item.objects.get().name, 'Gold Band')
+
+
+@override_settings(MEDIA_ROOT=tempfile.mkdtemp())
+class ProductDetailTests(TestCase):
+    def setUp(self):
+        self.item = Item.objects.create(
+            category=Category.objects.create(name='Rings'), name='Gold Band', price=Decimal('10.00'))
+
+    def page(self):
+        return self.client.get(reverse('item:detail', args=[self.item.pk]))
+
+    def test_material_and_size_show_only_when_filled_in(self):
+        self.assertNotContains(self.page(), 'Material')
+        self.item.material, self.item.size = 'Stainless steel', 'Ring size 9'
+        self.item.save()
+        self.assertContains(self.page(), 'Stainless steel')
+        self.assertContains(self.page(), 'Ring size 9')
+
+    def test_extra_photos_added_in_the_admin_are_resized_and_shown(self):
+        self.client.force_login(User.objects.create_superuser('owner'))
+        buffer = BytesIO()
+        Image.new('RGB', (2400, 3000)).save(buffer, format='JPEG')
+        response = self.client.post(reverse('admin:item_item_change', args=[self.item.pk]), {
+            'name': 'Gold Band', 'category': self.item.category_id, 'price': '10.00',
+            'photos-TOTAL_FORMS': 1, 'photos-INITIAL_FORMS': 0,
+            'photos-0-image': SimpleUploadedFile('side.jpg', buffer.getvalue(), 'image/jpeg'),
+        })
+        self.assertEqual(response.status_code, 302)
+
+        photo = self.item.photos.get()
+        self.assertTrue(photo.image.name.endswith('.webp'))
+        self.assertEqual(max(photo.image.width, photo.image.height), 1600)
+        self.assertContains(self.page(), photo.image.url)
+
+        name = photo.image.name
+        photo.save()  # Saving again must not re-encode it.
+        self.assertEqual(photo.image.name, name)

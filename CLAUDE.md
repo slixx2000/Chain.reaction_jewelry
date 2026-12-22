@@ -52,7 +52,8 @@ Four apps, all mounted in `chainreaction/urls.py`:
 - **core** — public pages (index, contact), auth. Login uses Django's built-in
   `LoginView` wired to `core.forms.LoginForm`; signup/logout are custom views.
   Owns `core/templates/core/base.html`, which every other template extends.
-- **item** — the only model layer: `Category` and `Item` (`created_by` FK to
+- **item** — `Category`, `Item` and `ItemPhoto` (extra product-page photos, added in
+  the admin). On `Item` (`created_by` FK to
   `User`, `is_sold` flag, `price` as `DecimalField`, `ImageField` under
   `media/item_images/`). CRUD views scope edit/delete with
   `get_object_or_404(Item, pk=pk, created_by=request.user)` — that ownership

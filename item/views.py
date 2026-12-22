@@ -47,6 +47,7 @@ def detail(request, pk):
 
     return render(request, 'item/detail.html', {
         'item': item,
+        'photos': item.photos.all(),
         'related_items': related_items,
     })
 

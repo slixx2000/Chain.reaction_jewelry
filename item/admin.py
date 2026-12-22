@@ -5,7 +5,7 @@ from django.utils.safestring import mark_safe
 
 from core.storefront import placements
 
-from .models import Category, Item
+from .models import Category, Item, ItemPhoto
 
 LABEL_STYLE = (
     '<span style="background:{};color:{};padding:2px 8px;border-radius:10px;'
@@ -34,6 +34,12 @@ class CategoryAdmin(admin.ModelAdmin):
         return category._sold
 
 
+class ItemPhotoInline(admin.TabularInline):
+    model = ItemPhoto
+    extra = 1
+    verbose_name_plural = 'Extra photos (shown under the main one on the product page)'
+
+
 @admin.register(Item)
 class ItemAdmin(admin.ModelAdmin):
     # get_list_display() splices in the placement column; this is the checkable baseline.
@@ -45,11 +51,12 @@ class ItemAdmin(admin.ModelAdmin):
     date_hierarchy = 'created_at'
     readonly_fields = ('created_at', 'large_preview')
     list_per_page = 25
+    inlines = (ItemPhotoInline,)
     actions = ('mark_as_sold', 'mark_as_available', 'clear_badge')
 
     fieldsets = (
         ('What you are selling', {
-            'fields': ('name', 'category', 'description'),
+            'fields': ('name', 'category', 'description', 'material', 'size'),
             'description': 'The name shows on every card. Keep it short — long names are '
                            'truncated on the storefront.',
         }),
