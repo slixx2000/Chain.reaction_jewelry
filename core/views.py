@@ -31,7 +31,7 @@ def contact(request):
 
 
 def legal(request, page):
-    """Terms, privacy and returns — static copy with a shared shell."""
+    """Terms, privacy, returns and delivery — static copy with a shared shell."""
     return render(request, f'core/{page}.html', {
         'contact_email': settings.REPLY_TO_EMAIL or (
             settings.ORDER_NOTIFY_EMAILS[0] if settings.ORDER_NOTIFY_EMAILS

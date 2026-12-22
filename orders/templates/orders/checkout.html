@@ -36,7 +36,7 @@
             <span class="font-display text-2xl text-antique">ZMW {{ total|floatformat:2 }}</span>
           </div>
           <p class="mt-4 text-sm text-ivory-dim leading-relaxed">
-            <span class="text-ivory">Delivery is not included.</span> {% include 'core/_delivery.txt' %}
+            <span class="text-ivory">Delivery is not included.</span> {% include 'core/_delivery.txt' %} <a target="_blank" rel="noopener" href="{% url 'core:delivery' %}" class="text-antique hover:underline">See prices by town</a>
           </p>
 
           <a href="{% url 'cart:cart_summary' %}"
