@@ -11,6 +11,8 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument('--dry-run', action='store_true')
+        parser.add_argument('--thumbnails', action='store_true',
+                            help='Rebuild only the small grid photos; full photos are untouched.')
 
     def handle(self, *args, **options):
         before = after = 0
@@ -29,6 +31,15 @@ class Command(BaseCommand):
                 self.stdout.write(f'  would reprocess {item.name} ({original/1024:.0f}KB)')
                 continue
 
+            if options['thumbnails']:
+                old = item.thumbnail.size if item.thumbnail else 0
+                thumb = images.thumbnail(item.image)
+                # A new file name each time, so phones drop their cached copy.
+                item.thumbnail.save(thumb.name, thumb, save=False)
+                Item.objects.filter(pk=item.pk).update(thumbnail=item.thumbnail.name)
+                self.stdout.write(f'  {item.name}: {old/1024:.0f}KB → {item.thumbnail.size/1024:.0f}KB')
+                continue
+
             full = images.full(item.image)
             item.image.save(full.name, full, save=False)
             thumb = images.thumbnail(item.image)
@@ -40,6 +51,9 @@ class Command(BaseCommand):
             before += original
             after += item.image.size + item.thumbnail.size
             done += 1
+
+        if options['thumbnails']:
+            return
 
         content = SiteContent.load()
         if content.hero_image and not options['dry_run']:
