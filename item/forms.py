@@ -10,7 +10,7 @@ class ItemForm(forms.ModelForm):
 
     class Meta:
         model = Item
-        fields = ('category', 'name', 'description', 'price', 'image', 'badge', 'is_sold')
+        fields = ('category', 'name', 'description', 'material', 'size', 'price', 'image', 'badge', 'is_sold')
         widgets = {
             'category': forms.Select(attrs={'class': INPUT}),
             'name': forms.TextInput(attrs={'class': INPUT, 'placeholder': 'Item name'}),
@@ -19,6 +19,8 @@ class ItemForm(forms.ModelForm):
                 'placeholder': 'Item description',
                 'rows': '4',
             }),
+            'material': forms.TextInput(attrs={'class': INPUT, 'placeholder': 'Stainless steel'}),
+            'size': forms.TextInput(attrs={'class': INPUT, 'placeholder': '50 cm chain, or ring size 9'}),
             'price': forms.NumberInput(attrs={
                 'class': INPUT,
                 'placeholder': 'Price',
@@ -29,7 +31,7 @@ class ItemForm(forms.ModelForm):
             'badge': forms.Select(attrs={'class': INPUT}),
             'is_sold': forms.CheckboxInput(attrs={'class': 'w-5 h-5 accent-antique'}),
         }
-        labels = {'is_sold': 'Mark as sold', 'badge': 'Corner badge'}
+        labels = {'size': 'Length or size', 'is_sold': 'Mark as sold', 'badge': 'Corner badge'}
 
     def clean_price(self):
         price = self.cleaned_data['price']

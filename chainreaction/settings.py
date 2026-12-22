@@ -118,6 +118,9 @@ BILA_FEE_BEARER = os.environ.get('BILA_FEE_BEARER', 'merchant')  # merchant | cu
 # Off during tests so fixtures can hit a view repeatedly; the dedicated
 # rate-limit tests turn it back on explicitly.
 RATELIMIT_ENABLE = env_bool('RATELIMIT_ENABLE', not TESTING)
+# Behind Caddy REMOTE_ADDR is always Caddy, which would put every customer in one
+# bucket and let five checkouts an hour lock out the whole shop.
+RATELIMIT_IP_META_KEY = 'core.middleware.client_ip'
 # LocMemCache is per-process, so with N gunicorn workers a limit is effectively
 # N times looser. Point CACHE_URL at Redis, or lean on Cloudflare, once that
 # matters. Good enough to stop the obvious abuse today.
@@ -180,6 +183,11 @@ DATABASES = {
         and not os.environ.get('DATABASE_URL', '').startswith('sqlite'),
     )
 }
+
+if DATABASES['default']['ENGINE'].endswith('sqlite3'):
+    # SQLite ignores select_for_update. Taking the write lock when a transaction
+    # opens is what stops two workers selling the same piece at once.
+    DATABASES['default'].setdefault('OPTIONS', {})['transaction_mode'] = 'IMMEDIATE'
 
 
 # Password validation

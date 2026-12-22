@@ -1,0 +1,5 @@
+{% comment %}
+Picture for WhatsApp and Facebook link previews. Expects `piece`.
+{% endcomment %}
+{% if piece.image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% url 'item:share_image' piece.pk %}">
+    <meta name="twitter:card" content="summary_large_image">{% endif %}

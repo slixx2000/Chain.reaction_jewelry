@@ -21,7 +21,10 @@ class CartTests(TestCase):
 
     def test_add_and_total_uses_exact_decimals(self):
         self.add()
-        self.add()
+        self.add(Item.objects.create(
+            category=self.category, name='Silver Band', price=Decimal('150.50'),
+            created_by=self.user,
+        ))
         response = self.client.get(reverse('cart:cart_summary'))
         self.assertContains(response, 'ZMW 301.00')
 
@@ -31,17 +34,29 @@ class CartTests(TestCase):
         self.add()
         self.assertEqual(self.client.session.get('cart_key', {}), {})
 
+    def test_errors_stay_on_screen_but_confirmations_clear_themselves(self):
+        page = self.client.post(
+            reverse('cart:add_to_cart', args=[self.item.id]), follow=True).content.decode()
+        self.assertIn('role="status" data-autohide', page)
+
+        self.item.is_sold = True
+        self.item.save()
+        page = self.client.get(reverse('orders:checkout'), follow=True).content.decode()
+        self.assertIn('role="alert"', page)
+        self.assertNotIn('role="status" data-autohide', page)
+
     def test_deleted_item_does_not_break_the_bag(self):
         self.add()
         self.item.delete()
         response = self.client.get(reverse('cart:cart_summary'))
         self.assertEqual(response.status_code, 200)
 
-    def test_quantity_is_clamped(self):
+    def test_adding_the_same_piece_twice_still_buys_one(self):
         self.add()
-        self.client.post(reverse('cart:update_cart_item', args=[self.item.id]), {'quantity': 10 ** 6})
-        session_cart = self.client.session['cart_key']
-        self.assertEqual(session_cart[str(self.item.id)]['quantity'], 99)
+        self.add()
+        cart = self.client.get(reverse('cart:cart_summary')).context['cart']
+        self.assertEqual(len(cart), 1)
+        self.assertEqual(cart.get_total_price(), Decimal('150.50'))
 
     def test_add_to_cart_rejects_get(self):
         self.assertEqual(self.client.get(reverse('cart:add_to_cart', args=[self.item.id])).status_code, 405)

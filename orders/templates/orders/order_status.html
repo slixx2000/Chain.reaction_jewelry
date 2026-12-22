@@ -35,7 +35,7 @@
         <p class="text-ivory-dim">{{ order.failure_reason|default:'The payment was not completed. Nothing was charged.' }}</p>
 
       {% elif order.status == 'cancelled' %}
-        <p class="caps text-ivory/40 mb-4">Cancelled</p>
+        <p class="caps text-ivory/60 mb-4">Cancelled</p>
         <h1 class="font-display text-4xl sm:text-5xl">This order was cancelled.</h1>
 
       {% else %}
@@ -47,22 +47,26 @@
           ({{ order.operator|upper }}). Enter your mobile money PIN to approve
           <span class="text-ivory">ZMW {{ order.total|floatformat:2 }}</span>.
         </p>
-        <p class="text-sm text-ivory/40 mt-4">This page updates on its own — no need to refresh.</p>
+        <p class="text-sm text-ivory/60 mt-4">This page updates on its own — no need to refresh.</p>
+        <p class="text-sm text-ivory/60 mt-4">
+          No prompt, or the wrong number? Wait {{ hold_minutes }} minutes, then try again from your bag.
+          If you have already approved it, please don't pay twice.
+        </p>
       {% endif %}
 
-      <p class="caps text-[10px] text-ivory/30 mt-8">
+      <p class="caps text-[10px] text-ivory/60 mt-8">
         Reference <span class="text-antique break-all">{{ order.reference }}</span>
       </p>
     </div>
 
     <!-- What was ordered -->
     <section class="mt-14">
-      <p class="caps text-ivory/50 mb-5">What you ordered</p>
+      <p class="caps text-ivory/60 mb-5">What you ordered</p>
       <ul>
         {% for line in order.items.all %}
           <li class="flex justify-between items-baseline gap-4 py-4 border-b border-ivory/15 {% if forloop.first %}border-t{% endif %}">
             <span class="text-ivory-dim truncate">
-              <span class="text-ivory/40">{{ line.quantity }} &times;</span> {{ line.name }}
+              <span class="text-ivory/60">{{ line.quantity }} &times;</span> {{ line.name }}
             </span>
             <span class="caps text-[10px] text-ivory whitespace-nowrap">{{ line.subtotal|floatformat:2 }}</span>
           </li>
@@ -75,11 +79,11 @@
 
       <dl class="mt-8 pt-6 border-t border-ivory/15 space-y-3 text-sm">
         <div class="flex justify-between gap-4">
-          <dt class="caps text-ivory/40">Deliver to</dt>
+          <dt class="caps text-ivory/60">Deliver to</dt>
           <dd class="text-ivory-dim text-right max-w-xs whitespace-pre-line">{{ order.delivery_address }}</dd>
         </div>
         <div class="flex justify-between gap-4">
-          <dt class="caps text-ivory/40">Paid with</dt>
+          <dt class="caps text-ivory/60">Paid with</dt>
           <dd class="text-ivory-dim text-right">{{ order.operator|upper }} &middot; {{ order.phone }}</dd>
         </div>
       </dl>

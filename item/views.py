@@ -1,9 +1,13 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.core.paginator import Paginator
 from django.db.models import Q
+from django.http import Http404, HttpResponse
 from django.shortcuts import render, get_object_or_404, redirect
+from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_POST
+
+from core import images
 from .models import Item, Category
 from .forms import ItemForm
 
@@ -47,10 +51,22 @@ def detail(request, pk):
 
     return render(request, 'item/detail.html', {
         'item': item,
+        'photos': item.photos.all(),
         'related_items': related_items,
     })
 
+@cache_control(public=True, max_age=86400)
+def share_image(request, pk):
+    """The piece's photo as a small JPEG, for link previews."""
+    item = get_object_or_404(Item, pk=pk)
+    if not item.image:
+        raise Http404
+    return HttpResponse(images.share_jpeg(item.card_image), content_type='image/jpeg')
+
+
+# Signup is open to anyone, so being logged in is not enough to sell here.
 @login_required
+@permission_required('item.add_item', raise_exception=True)
 def new_item(request):
     if request.method == 'POST':
         form = ItemForm(request.POST, request.FILES)

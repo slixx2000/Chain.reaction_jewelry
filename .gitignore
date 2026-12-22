@@ -18,6 +18,8 @@ env/
 # Django
 *.log
 db.sqlite3
+data/
+backups/
 media/
 staticfiles/
 

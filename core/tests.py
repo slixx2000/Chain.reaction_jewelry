@@ -7,6 +7,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from core import storefront
 from core.models import SiteContent
 from item.models import Category, Item
 from orders.models import Order
@@ -79,6 +80,15 @@ class LandingPageTests(TestCase):
         self.assertEqual(len(response.context['new_arrivals']), 8)
         self.assertEqual(response.context['available_count'], 12)
         self.assertContains(response, '12 pieces in stock')
+
+    def test_every_new_arrival_the_admin_reports_is_really_shown(self):
+        for n in range(10):
+            self.make_item(f'Arrival {n}')
+        response = self.client.get(reverse('core:index'))
+        arrivals = storefront.new_arrivals()
+        self.assertEqual(len(arrivals), 8)
+        for item in arrivals:
+            self.assertContains(response, reverse('item:detail', args=[item.pk]))
 
     def test_stock_label_is_singular_for_one_piece(self):
         self.make_item('Only One')

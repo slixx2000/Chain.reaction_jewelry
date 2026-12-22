@@ -4,6 +4,10 @@ __pycache__/
 .git/
 .env
 db.sqlite3
+# The live database and its backups must never be baked into an image.
+data/
+backups/
+jewelry/
 media/
 staticfiles/
 .pytest_cache/

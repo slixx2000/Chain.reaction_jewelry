@@ -15,14 +15,14 @@
         <div class="flex flex-wrap items-baseline justify-between gap-3">
           <div class="min-w-0">
             <p class="caps text-ivory group-hover:text-antique transition-colors break-all">{{ order.reference }}</p>
-            <p class="text-sm text-ivory/40 mt-2">
+            <p class="text-sm text-ivory/60 mt-2">
               {{ order.created_at|date:"j M Y, H:i" }} &middot;
               {{ order.items.count }} item{{ order.items.count|pluralize }}
             </p>
           </div>
           <div class="text-right">
             <p class="font-display text-xl text-ivory">ZMW {{ order.total|floatformat:2 }}</p>
-            <p class="caps text-[10px] mt-1 {% if order.status == 'paid' %}text-antique{% elif order.status == 'pending' %}text-ivory/50{% else %}text-burgundy-light{% endif %}">
+            <p class="caps text-[10px] mt-1 {% if order.status == 'paid' %}text-antique{% elif order.status == 'pending' %}text-ivory/60{% else %}text-burgundy-light{% endif %}">
               {{ order.get_status_display }}
             </p>
           </div>

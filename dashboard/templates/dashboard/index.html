@@ -13,23 +13,25 @@
           <p class="caps text-antique mb-4">Your stock</p>
           <h1 class="font-display text-4xl sm:text-5xl">Jewelry drawer.</h1>
         </div>
+        {% if perms.item.add_item %}
         <a href="{% url 'item:new_item' %}"
            class="caps px-8 py-4 bg-ivory text-obsidian hover:bg-antique transition-colors">
           Add item
         </a>
+        {% endif %}
       </div>
 
       <dl class="grid grid-cols-3 gap-4 mt-10 pt-6 border-t border-ivory/15">
         <div>
-          <dt class="caps text-ivory/40 mb-2">Listed</dt>
+          <dt class="caps text-ivory/60 mb-2">Listed</dt>
           <dd class="font-display text-2xl sm:text-3xl text-ivory">{{ items|length }}</dd>
         </div>
         <div>
-          <dt class="caps text-ivory/40 mb-2">Sold</dt>
+          <dt class="caps text-ivory/60 mb-2">Sold</dt>
           <dd class="font-display text-2xl sm:text-3xl text-ivory">{{ sold_count }}</dd>
         </div>
         <div>
-          <dt class="caps text-ivory/40 mb-2">On sale</dt>
+          <dt class="caps text-ivory/60 mb-2">On sale</dt>
           <dd class="font-display text-2xl sm:text-3xl text-antique">ZMW {{ available_value|floatformat:2 }}</dd>
         </div>
       </dl>
@@ -43,10 +45,10 @@
               <div class="relative overflow-hidden">
                 {% if item.image %}
                   <img src="{{ item.card_image.url }}" alt="{{ item.name }}" loading="lazy"
-                       class="w-full h-52 sm:h-72 object-cover transition-transform duration-700
+                       class="w-full aspect-[4/5] object-cover transition-transform duration-700
                               {% if item.is_sold %}grayscale opacity-40{% else %}group-hover:scale-105{% endif %}">
                 {% else %}
-                  <div class="h-52 sm:h-72 {% if item.is_sold %}opacity-40{% endif %}">
+                  <div class="aspect-[4/5] {% if item.is_sold %}opacity-40{% endif %}">
                     {% include 'core/_placeholder.html' with label=item.name %}
                   </div>
                 {% endif %}
@@ -63,8 +65,8 @@
               </div>
 
               <div class="mt-3 flex items-baseline justify-between gap-3">
-                <span class="caps truncate {% if item.is_sold %}text-ivory/40{% else %}text-ivory{% endif %}">{{ item.name }}</span>
-                <span class="caps whitespace-nowrap {% if item.is_sold %}text-ivory/30 line-through{% else %}text-antique{% endif %}">
+                <span class="caps truncate {% if item.is_sold %}text-ivory/60{% else %}text-ivory{% endif %}">{{ item.name }}</span>
+                <span class="caps whitespace-nowrap {% if item.is_sold %}text-ivory/60 line-through{% else %}text-antique{% endif %}">
                   {{ item.price|floatformat:2 }}
                 </span>
               </div>
@@ -91,10 +93,12 @@
     {% else %}
       <div class="py-16 sm:py-24 text-center border border-ivory/15">
         <p class="text-ivory-dim mb-8">Nothing listed yet.</p>
+        {% if perms.item.add_item %}
         <a href="{% url 'item:new_item' %}"
            class="inline-block caps px-12 py-4 bg-ivory text-obsidian hover:bg-antique transition-colors">
           List your first piece
         </a>
+        {% endif %}
       </div>
     {% endif %}
   </div>

@@ -3,6 +3,8 @@
 {% block title %}The Collection{% endblock %}
 {% block main_class %}{% endblock %}
 
+{% block social %}{% include 'core/_share_image.html' with piece=items.0 %}{% endblock %}
+
 {% block extra_head %}
 <style>
   .reveal { opacity: 0; transform: translateY(20px);
@@ -43,12 +45,12 @@
     <div class="lg:hidden -mx-5 px-5 sm:-mx-8 sm:px-8 mb-8 overflow-x-auto">
       <div class="flex gap-6 w-max pb-1">
         <a href="{% url 'item:items' %}{% if query %}?q={{ query|urlencode }}{% endif %}"
-           class="whitespace-nowrap caps pb-2 border-b {% if not selected_category %}border-antique text-ivory{% else %}border-transparent text-ivory/50{% endif %}">
+           class="whitespace-nowrap caps pb-2 border-b {% if not selected_category %}border-antique text-ivory{% else %}border-transparent text-ivory/60{% endif %}">
           All
         </a>
         {% for category in categories %}
           <a href="{% url 'item:items' %}?category={{ category.id }}{% if query %}&q={{ query|urlencode }}{% endif %}"
-             class="whitespace-nowrap caps pb-2 border-b {% if selected_category == category.id|stringformat:'s' %}border-antique text-ivory{% else %}border-transparent text-ivory/50{% endif %}">
+             class="whitespace-nowrap caps pb-2 border-b {% if selected_category == category.id|stringformat:'s' %}border-antique text-ivory{% else %}border-transparent text-ivory/60{% endif %}">
             {{ category.name }}
           </a>
         {% endfor %}
@@ -60,7 +62,7 @@
       <!-- Sidebar -->
       <aside class="hidden lg:block col-span-3 xl:col-span-2">
         <div class="sticky top-28">
-          <p class="caps text-ivory/40 mb-5">Filter</p>
+          <p class="caps text-ivory/60 mb-5">Filter</p>
           <a href="{% url 'item:items' %}{% if query %}?q={{ query|urlencode }}{% endif %}"
              class="block py-3 caps border-t border-ivory/15 {% if not selected_category %}text-antique{% else %}text-ivory/60 hover:text-ivory{% endif %} transition-colors">
             All categories
@@ -82,12 +84,12 @@
           {% if selected_category %}
             <input type="hidden" name="category" value="{{ selected_category }}">
           {% endif %}
-          <label for="q" class="caps text-ivory/40 block mb-3">Search</label>
+          <label for="q" class="caps text-ivory/60 block mb-3">Search</label>
           <div class="flex items-end gap-4">
             <input id="q" type="search" name="q" value="{{ query }}"
                    placeholder="Name or description"
                    class="flex-1 min-w-0 bg-transparent border-0 border-b border-ivory/30 focus:border-antique
-                          px-0 py-2 text-ivory placeholder-ivory/25 focus:outline-none focus:ring-0 transition-colors">
+                          px-0 py-2 text-ivory placeholder-ivory/50 focus:outline-none focus:ring-0 transition-colors">
             <button type="submit" class="caps text-[10px] px-6 py-3 bg-ivory text-obsidian hover:bg-antique transition-colors">
               Go
             </button>
@@ -95,7 +97,7 @@
         </form>
 
         <div class="flex items-center justify-between gap-4 mb-8">
-          <p class="caps text-ivory/40">
+          <p class="caps text-ivory/60">
             {{ available_count }} available{% if sold_count %} &middot; {{ sold_count }} sold{% endif %}
           </p>
           {% if query or selected_category %}
@@ -123,7 +125,7 @@
                  class="draw caps text-ivory hover:text-antique">&larr; Previous</a>
             {% else %}<span></span>{% endif %}
 
-            <span class="caps text-ivory/40">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+            <span class="caps text-ivory/60">{{ page.number }} / {{ page.paginator.num_pages }}</span>
 
             {% if page.has_next %}
               <a href="?{% if query %}q={{ query|urlencode }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}page={{ page.next_page_number }}"

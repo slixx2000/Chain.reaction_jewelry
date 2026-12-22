@@ -2,15 +2,20 @@
 
 {% block title %}{{ item.name }}{% endblock %}
 {% block description %}{{ item.description|default:item.name|striptags|truncatechars:150 }}{% endblock %}
+{% block social %}
+    <meta property="og:title" content="{{ item.name }}">
+    <meta property="og:description" content="{% if item.is_sold %}Sold{% else %}ZMW {{ item.price|floatformat:2 }}{% endif %}{% if item.description %} · {{ item.description|striptags|truncatechars:120 }}{% endif %}">
+    {% include 'core/_share_image.html' with piece=item %}
+{% endblock %}
 {% block main_class %}{% endblock %}
 
 {% block content %}
 <div class="px-5 sm:px-8 py-10 sm:py-16">
   <div class="max-w-7xl mx-auto">
 
-    <nav class="caps text-ivory/40 mb-8">
+    <nav class="caps text-ivory/60 mb-8">
       <a href="{% url 'item:items' %}" class="hover:text-ivory transition-colors">Collection</a>
-      <span class="mx-2 text-ivory/20">/</span>
+      <span class="mx-2 text-ivory/60">/</span>
       <a href="{% url 'item:items' %}?category={{ item.category.id }}" class="hover:text-ivory transition-colors">{{ item.category.name }}</a>
     </nav>
 
@@ -21,9 +26,9 @@
         <div class="relative overflow-hidden">
           {% if item.image %}
             <img src="{{ item.image.url }}" alt="{{ item.name }}"
-                 class="w-full h-[55vh] md:h-[78vh] object-cover {% if item.is_sold %}grayscale opacity-40{% endif %}">
+                 class="w-full aspect-[4/5] md:aspect-auto md:h-[78vh] object-contain bg-charcoal {% if item.is_sold %}grayscale opacity-40{% endif %}">
           {% else %}
-            <div class="h-[55vh] md:h-[78vh] {% if item.is_sold %}opacity-40{% endif %}">
+            <div class="aspect-[4/5] md:aspect-auto md:h-[78vh] {% if item.is_sold %}opacity-40{% endif %}">
               {% include 'core/_placeholder.html' with label=item.name note="Product shot · 1200 × 1500" %}
             </div>
           {% endif %}
@@ -38,18 +43,27 @@
             </span>
           {% endif %}
         </div>
+
+        {% if photos %}
+          <div class="grid grid-cols-2 gap-4 mt-4">
+            {% for photo in photos %}
+              <img src="{{ photo.image.url }}" alt="{{ item.name }}, view {{ forloop.counter|add:1 }}" loading="lazy"
+                   class="w-full aspect-[4/5] object-contain bg-charcoal {% if item.is_sold %}grayscale opacity-40{% endif %}">
+            {% endfor %}
+          </div>
+        {% endif %}
       </div>
 
-      <!-- Detail -->
-      <div class="md:col-span-5 md:pl-6 lg:pl-12 flex flex-col">
+      <!-- Detail: stays in view while a longer run of photos scrolls past. -->
+      <div class="md:col-span-5 md:pl-6 lg:pl-12 flex flex-col md:self-start md:sticky md:top-28">
         <p class="caps text-antique mb-4">{{ item.category.name }}</p>
 
         <h1 class="font-display text-3xl sm:text-4xl md:text-5xl leading-tight mb-6
-                   {% if item.is_sold %}text-ivory/50{% endif %}">{{ item.name }}</h1>
+                   {% if item.is_sold %}text-ivory/60{% endif %}">{{ item.name }}</h1>
 
         <div class="rule mb-6"></div>
 
-        <p class="caps text-lg mb-8 {% if item.is_sold %}text-ivory/30 line-through{% else %}text-antique{% endif %}">
+        <p class="caps text-lg mb-8 {% if item.is_sold %}text-ivory/60 line-through{% else %}text-antique{% endif %}">
           ZMW {{ item.price|floatformat:2 }}
         </p>
 
@@ -57,9 +71,26 @@
           <p class="text-ivory-dim leading-relaxed whitespace-pre-line mb-10">{{ item.description }}</p>
         {% endif %}
 
+        {% if item.material or item.size %}
+          <dl class="text-sm border-t border-ivory/15 pt-6 space-y-3 mb-10">
+            {% if item.material %}
+              <div class="flex justify-between gap-4">
+                <dt class="caps text-ivory/60">Material</dt>
+                <dd class="text-ivory-dim text-right">{{ item.material }}</dd>
+              </div>
+            {% endif %}
+            {% if item.size %}
+              <div class="flex justify-between gap-4">
+                <dt class="caps text-ivory/60">Size</dt>
+                <dd class="text-ivory-dim text-right">{{ item.size }}</dd>
+              </div>
+            {% endif %}
+          </dl>
+        {% endif %}
+
         {% if item.created_by == request.user %}
           <div class="border border-ivory/20 p-5 mb-8">
-            <p class="caps text-ivory/50 mb-4">Your listing</p>
+            <p class="caps text-ivory/60 mb-4">Your listing</p>
             <div class="flex flex-col sm:flex-row gap-3">
               <a href="{% url 'item:edit' item.id %}"
                  class="flex-1 text-center caps text-[10px] py-3 bg-ivory text-obsidian hover:bg-antique transition-colors">
@@ -77,7 +108,7 @@
           </div>
         {% elif item.is_sold %}
           <div class="mb-8">
-            <span class="block w-full text-center caps py-4 border border-ivory/15 text-ivory/30 mb-4">No longer available</span>
+            <span class="block w-full text-center caps py-4 border border-ivory/15 text-ivory/60 mb-4">No longer available</span>
             <p class="text-sm text-ivory-dim">
               This one has found a home.
               <a href="{% url 'core:contact' %}" class="text-antique hover:underline">Ask us to watch for something similar.</a>
@@ -95,13 +126,13 @@
           </form>
         {% endif %}
 
-        <dl class="mt-auto text-sm border-t border-ivory/15 pt-6 space-y-3">
+        <dl class="text-sm border-t border-ivory/15 pt-6 space-y-3">
           <div class="flex justify-between gap-4">
-            <dt class="caps text-ivory/40">Delivery</dt>
+            <dt class="caps text-ivory/60">Delivery</dt>
             <dd class="text-ivory-dim text-right">Arranged after payment</dd>
           </div>
           <div class="flex justify-between gap-4">
-            <dt class="caps text-ivory/40">Payment</dt>
+            <dt class="caps text-ivory/60">Payment</dt>
             <dd class="text-ivory-dim text-right">MTN &middot; Airtel &middot; Zamtel</dd>
           </div>
         </dl>
@@ -113,7 +144,7 @@
         <div class="flex items-end justify-between gap-4 mb-8">
           <h2 class="font-display text-2xl sm:text-3xl md:text-4xl">You might also like</h2>
           <a href="{% url 'item:items' %}?category={{ item.category.id }}"
-             class="caps text-ivory/50 hover:text-ivory transition-colors whitespace-nowrap">More {{ item.category.name|lower }}</a>
+             class="caps text-ivory/60 hover:text-ivory transition-colors whitespace-nowrap">More {{ item.category.name|lower }}</a>
         </div>
         <div class="rule mb-10"></div>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10 sm:gap-x-gutter">

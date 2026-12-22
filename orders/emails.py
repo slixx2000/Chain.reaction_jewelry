@@ -65,7 +65,7 @@ def _send(*, subject, to, text_body, html_body=None, reply_to=None, what='email'
     return True
 
 
-def send_order_emails(order):
+def send_order_emails(order, already_sold=()):
     """Everything that goes out when an order is paid.
 
     Registered as a single on_commit callback, because Django runs those in
@@ -86,9 +86,12 @@ def send_order_emails(order):
         connection = None
 
     try:
-        for name, send in (('receipt', send_receipt), ('seller notification', notify_seller)):
+        for name, send, extra in (
+            ('receipt', send_receipt, {}),
+            ('seller notification', notify_seller, {'already_sold': already_sold}),
+        ):
             try:
-                send(order, connection=connection)
+                send(order, connection=connection, **extra)
             except Exception:
                 logger.exception('Sending the %s failed for order %s', name, order.reference)
     finally:
@@ -115,7 +118,7 @@ def send_receipt(order, connection=None):
     )
 
 
-def notify_seller(order, connection=None):
+def notify_seller(order, connection=None, already_sold=()):
     """Tell the shop a paid order is waiting to be packed."""
     recipients = settings.ORDER_NOTIFY_EMAILS
     if not recipients:
@@ -123,9 +126,10 @@ def notify_seller(order, connection=None):
         return False
 
     return _send(
-        subject=f'New order {order.reference} — ZMW {order.total:.2f}',
+        subject=f'{"REFUND NEEDED: " if already_sold else ""}New order {order.reference} — ZMW {order.total:.2f}',
         to=recipients,
-        text_body=render_to_string('orders/email/seller_notification.txt', _context(order)),
+        text_body=render_to_string('orders/email/seller_notification.txt',
+                                   {**_context(order), 'already_sold': already_sold}),
         # So hitting reply goes to the customer, not back to the shop.
         reply_to=[order.email] if order.email else None,
         what=f'seller notification for {order.reference}',

@@ -1,13 +1,14 @@
-# Oracle Cloud VM (Always Free, af-johannesburg-1) — the whole stack.
+# AWS Lightsail (eu-central-1, 2 vCPU / 2 GB) — the whole stack.
 #   docker compose up -d --build
-# SQLite and media live on the VM's persistent disk via ./data and ./media,
-# which is why this host needs no Neon/R2: the disk survives redeploys.
+# SQLite and media live on the instance's persistent disk via ./data and
+# ./media, which is why this host needs no Neon/R2: the disk survives redeploys.
 services:
   web:
     build: .
     restart: unless-stopped
     env_file: .env
-    # ponytail: 2 workers, not the Dockerfile's 3 — the 1 GB VM OOMs otherwise.
+    # 2 workers, not the Dockerfile's 3 — 2 GB OOMs otherwise.
+    # DATABASE_URL points at /app/data, so migrate writes to the mounted volume.
     command: >
       sh -c "python manage.py migrate --noinput &&
              gunicorn chainreaction.wsgi:application
@@ -19,12 +20,31 @@ services:
     expose:
       - "8000"
 
+  # Every 10 minutes: settle orders whose webhook was missed, and save the day's
+  # database copy to ./data/backups (a no-op once today's exists).
+  jobs:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    command: >
+      sh -c "while sleep 600; do
+               python manage.py reconcile_orders;
+               python manage.py backup_db;
+             done"
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - web
+
   caddy:
     image: caddy:2
     restart: unless-stopped
     ports:
       - "80:80"
+      # Mapped now so no redeploy is needed the moment 443 opens in the
+      # Lightsail firewall. Harmless while that port is still blocked.
       - "443:443"
+      - "443:443/udp"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./media:/srv/media:ro

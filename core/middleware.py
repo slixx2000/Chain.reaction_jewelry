@@ -1,7 +1,22 @@
-"""Turn a rate-limit trip into an honest 429 rather than a bare 403."""
+"""Rate limiting: who is asking, and an honest 429 rather than a bare 403."""
+import ipaddress
+
 from django.http import JsonResponse
 from django.shortcuts import render
 from django_ratelimit.exceptions import Ratelimited
+
+
+def client_ip(request):
+    """The visitor's address, as reported by the proxy directly in front of us.
+
+    Only the last X-Forwarded-For entry is used: that one is written by our own
+    proxy, anything before it can be typed in by the client.
+    """
+    forwarded = request.META.get('HTTP_X_FORWARDED_FOR', '').split(',')[-1].strip()
+    try:
+        return str(ipaddress.ip_address(forwarded))
+    except ValueError:
+        return request.META['REMOTE_ADDR']
 
 
 class RateLimitMiddleware:
