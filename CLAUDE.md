@@ -54,7 +54,8 @@ Four apps, all mounted in `chainreaction/urls.py`:
   Owns `core/templates/core/base.html`, which every other template extends.
   `core/google.py` is Google sign-in, keyed on Google's `sub` and hidden until
   `GOOGLE_CLIENT_ID`/`SECRET` are set. Signup never verifies emails, so linking
-  an existing account replaces its password; staff are always refused.
+  an existing account replaces its password; staff are never
+  linked by email, only by "Connect Google" on the dashboard while logged in.
 - **item** — `Category`, `Item` and `ItemPhoto` (extra product-page photos, added in
   the admin). On `Item` (`created_by` FK to
   `User`, `is_sold` flag, `price` as `DecimalField`, `ImageField` under

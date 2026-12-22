@@ -1,12 +1,14 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login as auth_login, logout as auth_logout
+from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 from django.http import Http404
 from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.utils.crypto import constant_time_compare, get_random_string
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 from django_ratelimit.decorators import ratelimit
 from item.models import Category
 from . import google, storefront
@@ -59,11 +61,22 @@ def signup(request):
 
 
 def google_start(request):
+    return _to_google(request, next_url=request.GET.get('next', ''))
+
+
+@login_required
+@require_POST
+def google_connect(request):
+    return _to_google(request, connect=request.user.pk)
+
+
+def _to_google(request, next_url='', connect=None):
     if not google.enabled():
         raise Http404
     state = get_random_string(32)
     request.session['google_state'] = state
-    request.session['google_next'] = request.GET.get('next', '')
+    request.session['google_next'] = next_url
+    request.session['google_connect'] = connect
     return redirect(google.authorize_url(
         request.build_absolute_uri(reverse('core:google_callback')), state))
 
@@ -75,16 +88,26 @@ def google_callback(request):
     # Popped, so a callback URL works once and only in the browser that asked.
     state = request.session.pop('google_state', '')
     next_url = request.session.pop('google_next', '')
+    connect = request.session.pop('google_connect', None)
     try:
         if not state or not constant_time_compare(state, request.GET.get('state', '')):
             raise google.SignInError('That sign-in link has expired. Please try again.')
         if 'code' not in request.GET:  # They pressed Cancel at Google.
             raise google.SignInError('Google sign-in was cancelled.')
-        user, password_replaced = google.user_for(google.fetch_profile(
-            request.GET['code'], request.build_absolute_uri(reverse('core:google_callback'))))
+        if connect and connect != request.user.pk:
+            raise google.SignInError('Please log in again before connecting Google.')
+        profile = google.fetch_profile(
+            request.GET['code'], request.build_absolute_uri(reverse('core:google_callback')))
+        if connect:
+            google.connect(request.user, profile)
+            messages.success(request, f"Google connected: {profile.get('email', '')}. "
+                                      'Your password still works too.')
+            return redirect('dashboard:index')
+        user, password_replaced = google.user_for(profile)
     except google.SignInError as exc:
         messages.error(request, str(exc))
-        return redirect('core:login')
+        return redirect('dashboard:index' if connect and request.user.is_authenticated
+                        else 'core:login')
 
     auth_login(request, user)
     if password_replaced:

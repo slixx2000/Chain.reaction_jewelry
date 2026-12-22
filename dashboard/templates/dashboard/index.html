@@ -101,6 +101,23 @@
         {% endif %}
       </div>
     {% endif %}
+
+    {% if google_enabled %}
+      <section class="mt-20 pt-6 border-t border-ivory/15">
+        <h2 class="caps text-ivory/60 mb-4">Signing in</h2>
+        {% if user.google_account %}
+          <p class="text-sm text-ivory-dim">Google is connected. You can also use your password.</p>
+        {% else %}
+          <form method="post" action="{% url 'core:google_connect' %}">
+            {% csrf_token %}
+            <button type="submit"
+                    class="caps px-8 py-4 border border-ivory/40 text-ivory hover:bg-ivory hover:text-obsidian transition-colors">
+              Connect Google
+            </button>
+          </form>
+        {% endif %}
+      </section>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

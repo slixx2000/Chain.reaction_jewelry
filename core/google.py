@@ -9,6 +9,7 @@ import requests
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.db import transaction
+from django.db.models import Q
 from django.utils.crypto import get_random_string
 
 from .models import GoogleAccount
@@ -72,9 +73,19 @@ def user_for(profile):
 
     if not user.is_active:
         raise SignInError('This account is closed.')
-    if user.is_staff:
-        raise SignInError('Staff accounts sign in with a password.')
     return user, replaced
+
+
+def connect(user, profile):
+    """Link Google to the account already logged in, leaving its password alone.
+
+    The only way in for staff: `user_for` never links them by email address.
+    """
+    if not profile.get('sub'):
+        raise SignInError('Google sign-in did not complete. Please try again.')
+    if GoogleAccount.objects.filter(Q(sub=profile['sub']) | Q(user=user)).exists():
+        raise SignInError('That Google account, or this one, is already connected.')
+    GoogleAccount.objects.create(user=user, sub=profile['sub'])
 
 
 def _adopt_or_create(profile, email):
