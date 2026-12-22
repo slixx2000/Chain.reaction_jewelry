@@ -130,7 +130,7 @@
           {% if new_arrivals|length > 1 %}
             {% with second=new_arrivals.1 %}
               <a href="{% url 'item:detail' pk=second.pk %}"
-                 class="reveal zoom-parent hidden md:block absolute -left-6 lg:left-0 bottom-16 w-56 lg:w-64 z-20"
+                 class="reveal zoom-parent block w-2/3 mt-8 md:mt-0 md:absolute md:-left-6 lg:left-0 md:bottom-16 md:w-56 lg:w-64 z-20"
                  style="transition-delay:150ms">
                 <div class="overflow-hidden border border-ivory/25">
                   {% if second.image %}
@@ -152,6 +152,27 @@
     {% endif %}
   </div>
 </section>
+
+<!-- ============ New arrivals — the rest of them ============ -->
+{% if new_arrivals|length > 2 %}
+<section class="px-5 sm:px-8 py-20 md:py-32 border-t border-ivory/10">
+  <div class="max-w-7xl mx-auto">
+    <div class="reveal flex flex-wrap items-end justify-between gap-4 mb-12">
+      <div>
+        <p class="caps text-antique mb-4">New in</p>
+        <h2 class="font-display text-3xl sm:text-4xl md:text-5xl">Just landed.</h2>
+      </div>
+      <a href="{% url 'item:items' %}" class="draw caps text-ivory-dim hover:text-ivory">See all {{ available_count }}</a>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-12 sm:gap-x-gutter">
+      {% for item in new_arrivals|slice:"2:" %}
+        <div class="reveal">{% include 'item/_card.html' %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
 
 <!-- ============ 3. Best sellers — editorial list ============ -->
 {% if best_sellers %}
