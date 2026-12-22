@@ -35,6 +35,9 @@
             <span class="caps text-ivory">Total</span>
             <span class="font-display text-2xl text-antique">ZMW {{ total|floatformat:2 }}</span>
           </div>
+          <p class="mt-4 text-sm text-ivory-dim leading-relaxed">
+            <span class="text-ivory">Delivery is not included.</span> {% include 'core/_delivery.txt' %}
+          </p>
 
           <a href="{% url 'cart:cart_summary' %}"
              class="block mt-6 caps text-[10px] text-ivory/60 hover:text-ivory transition-colors">

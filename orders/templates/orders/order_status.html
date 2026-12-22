@@ -28,6 +28,7 @@
           Your payment came through. We'll be in touch about delivery{% if order.email %}, and a
           receipt is on its way to {{ order.email }}{% endif %}.
         </p>
+        <p class="mt-4 text-ivory-dim">{% include 'core/_delivery.txt' %}</p>
 
       {% elif order.status == 'failed' %}
         <p class="caps text-burgundy-light mb-4">Not completed</p>

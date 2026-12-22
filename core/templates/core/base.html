@@ -192,6 +192,7 @@
         <div class="md:col-span-2">
             <p class="caps text-ivory/60 mb-4">Reach us</p>
             <ul class="space-y-3 text-sm">
+                <li>{% include 'core/_phone.html' with link_class='text-ivory-dim hover:text-antique transition-colors whitespace-nowrap' %}</li>
                 <li><a href="{% url 'core:contact' %}" class="text-ivory-dim hover:text-antique transition-colors">Contact</a></li>
                 <li><a href="{% url 'core:returns' %}" class="text-ivory-dim hover:text-antique transition-colors">Returns</a></li>
                 <li><a href="{% url 'core:terms' %}" class="text-ivory-dim hover:text-antique transition-colors">Terms</a></li>
