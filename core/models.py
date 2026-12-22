@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 from . import images
@@ -81,3 +82,14 @@ class SiteContent(models.Model):
     @property
     def studio_alt_text(self):
         return self.studio_image_alt or 'Jewelry laid out in the studio'
+
+
+class GoogleAccount(models.Model):
+    """Ties a Google identity to a user. `sub` is Google's permanent id."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, related_name='google_account',
+                                on_delete=models.CASCADE)
+    sub = models.CharField(max_length=255, unique=True)
+
+    def __str__(self):
+        return f'Google sign-in for {self.user}'

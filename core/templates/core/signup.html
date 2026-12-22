@@ -11,6 +11,7 @@
     <p class="text-ivory-dim mb-8">Keeps your orders in one place. You can also check out as a guest.</p>
     <div class="rule mb-10"></div>
 
+    {% include 'core/_google_button.html' %}
     <form method="post" class="space-y-7">
       {% csrf_token %}
       {% include 'core/_form.html' %}

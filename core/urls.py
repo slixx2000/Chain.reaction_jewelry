@@ -1,7 +1,7 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 from django_ratelimit.decorators import ratelimit
-from . import views
+from . import google, views
 from .forms import LoginForm, StyledPasswordResetForm, StyledSetPasswordForm
 
 app_name = 'core'
@@ -19,8 +19,12 @@ urlpatterns = [
     path('login/', ratelimit(key='ip', rate='10/5m', method='POST', block=True)(
         ratelimit(key='post:username', rate='5/5m', method='POST', block=True)(
             auth_views.LoginView.as_view(
-                template_name='core/login.html', authentication_form=LoginForm)
+                template_name='core/login.html', authentication_form=LoginForm,
+                # The callable, not its result: templates call it per request.
+                extra_context={'google_enabled': google.enabled})
         )), name='login'),
+    path('login/google/', views.google_start, name='google_start'),
+    path('login/google/callback/', views.google_callback, name='google_callback'),
     path('logout/', views.logout, name='logout'),
 
     # Password reset. Without these a customer who forgets their password has
