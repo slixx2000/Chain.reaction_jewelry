@@ -78,7 +78,7 @@
       <ul>
         {% for line in order.items.all %}
           <li class="flex justify-between items-baseline gap-4 py-4 border-b border-ivory/15 {% if forloop.first %}border-t{% endif %}">
-            <span class="text-ivory-dim truncate">
+            <span class="text-ivory-dim break-words min-w-0">
               <span class="text-ivory/60">{{ line.quantity }} &times;</span> {{ line.name }}
             </span>
             <span class="caps text-[10px] text-ivory whitespace-nowrap">{{ line.subtotal|floatformat:2 }}</span>

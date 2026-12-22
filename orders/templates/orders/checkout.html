@@ -23,7 +23,7 @@
           <ul>
             {% for cart_item in cart_items %}
               <li class="flex justify-between items-baseline gap-4 py-3 border-b border-ivory/10">
-                <span class="text-sm text-ivory-dim truncate">
+                <span class="text-sm text-ivory-dim break-words min-w-0">
                   <span class="text-ivory/60">{{ cart_item.quantity }} &times;</span> {{ cart_item.item.name }}
                 </span>
                 <span class="caps text-[10px] text-ivory whitespace-nowrap">{{ cart_item.total_price|floatformat:2 }}</span>
