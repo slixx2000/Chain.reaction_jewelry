@@ -1,13 +1,13 @@
 {% comment %}
 Product card shared by the browse grid and the detail page's related strip.
-Expects `item`. Editorial style: full-bleed image, no card border, caps label
+Expects `item`; pass `eager=True` for cards visible before scrolling. Editorial style: full-bleed image, no card border, caps label
 and price under a hairline rule.
 {% endcomment %}
 <div class="group flex flex-col {% if item.is_sold %}opacity-80{% endif %}">
     <a href="{% url 'item:detail' pk=item.pk %}" class="flex flex-col flex-1">
         <div class="relative overflow-hidden">
             {% if item.image %}
-                <img src="{{ item.card_image.url }}" alt="{{ item.name }}" loading="lazy"
+                <img src="{{ item.card_image.url }}" alt="{{ item.name }}"{% if not eager %} loading="lazy"{% endif %}
                      class="w-full aspect-[4/5] object-cover transition-transform duration-700 ease-out
                             {% if item.is_sold %}grayscale opacity-40{% else %}group-hover:scale-105{% endif %}">
             {% else %}

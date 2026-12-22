@@ -176,6 +176,23 @@ class ImagePipelineTests(TestCase):
         self.assertEqual(item.image.name, original_name)
         self.assertEqual(item.image.size, original_size)
 
+    def test_rebuilding_thumbnails_leaves_full_photos_alone(self):
+        from io import StringIO
+        from django.core.management import call_command
+        item = self.make()
+        full, thumb = item.image.name, item.thumbnail.name
+        with item.image.open() as photo:
+            before = photo.read()
+
+        call_command('reprocess_images', '--thumbnails', stdout=StringIO())
+
+        item = self.Item.objects.get(pk=item.pk)
+        self.assertEqual(item.image.name, full)
+        with item.image.open() as photo:
+            self.assertEqual(photo.read(), before)
+        self.assertNotEqual(item.thumbnail.name, thumb)  # or phones keep the old one
+        self.assertGreater(item.thumbnail.size, 0)
+
     def test_exif_orientation_is_applied_before_it_is_stripped(self):
         """Otherwise portrait phone photos would display sideways."""
         from PIL import Image as PILImage

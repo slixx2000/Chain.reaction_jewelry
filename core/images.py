@@ -14,6 +14,7 @@ from PIL import Image, ImageOps
 FULL_SIZE = 1600      # detail page, retina-comfortable
 THUMB_SIZE = 700      # grid cards at ~350px CSS, doubled for retina
 QUALITY = 82          # visually lossless enough for jewelry, roughly 1/20th the bytes
+THUMB_QUALITY = 60    # grainy dark backdrops cost the most bytes and show the least
 
 
 def process(image_field, max_side, quality=QUALITY):
@@ -40,7 +41,7 @@ def process(image_field, max_side, quality=QUALITY):
 
         buffer = io.BytesIO()
         # No exif= argument, so location data from the phone is dropped.
-        img.save(buffer, format='WEBP', quality=quality, method=4)
+        img.save(buffer, format='WEBP', quality=quality, method=6)
 
     stem = Path(image_field.name).stem or 'image'
     return ContentFile(buffer.getvalue(), name=f'{stem}.webp')
@@ -59,4 +60,4 @@ def full(image_field):
 
 
 def thumbnail(image_field):
-    return process(image_field, THUMB_SIZE)
+    return process(image_field, THUMB_SIZE, THUMB_QUALITY)
