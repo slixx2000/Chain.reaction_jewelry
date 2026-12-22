@@ -7,7 +7,7 @@ from django.contrib.auth.models import User
 from django.core import mail
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase, override_settings
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
@@ -284,3 +284,26 @@ class StorageConfigTests(TestCase):
         out = StringIO()
         call_command('check_storage', stdout=out, stderr=StringIO())
         self.assertIn('write  OK', out.getvalue())
+
+
+# TransactionTestCase: SQLite will not back up from inside TestCase's open transaction.
+class BackupTests(TransactionTestCase):
+    def test_backup_is_readable_and_old_copies_are_pruned(self):
+        import sqlite3
+        from pathlib import Path
+        from django.core.management import call_command
+
+        User.objects.create_user('ada')
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for day in ('2020-01-01', '2020-01-02'):
+                (folder / f'db-{day}.sqlite3').touch()
+            for _ in range(2):  # The second run the same day changes nothing.
+                call_command('backup_db', dir=folder, keep=2, verbosity=0)
+
+            names = sorted(p.name for p in folder.iterdir())
+            self.assertEqual(len(names), 2)
+            self.assertEqual(names[0], 'db-2020-01-02.sqlite3')
+            copy = sqlite3.connect(folder / names[1])
+            self.assertEqual(copy.execute('SELECT username FROM auth_user').fetchall(), [('ada',)])
+            copy.close()
