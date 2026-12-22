@@ -105,6 +105,11 @@ ORDER_NOTIFY_EMAILS = [
     if address.strip()
 ]
 
+# --- Sign in with Google -------------------------------------------------------
+# Blank hides the "Continue with Google" button.
+GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '').strip()
+GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET', '').strip()
+
 # --- Bila payments (https://docs.usebila.com) ---------------------------------
 # Sandbox: https://sandbox.usebila.com with an sk_test_ key.
 BILA_BASE_URL = os.environ.get('BILA_BASE_URL', 'https://sandbox.usebila.com')

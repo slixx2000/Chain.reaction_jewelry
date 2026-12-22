@@ -10,6 +10,7 @@
     <h1 class="font-display text-4xl sm:text-5xl mb-8">Welcome back.</h1>
     <div class="rule mb-10"></div>
 
+    {% include 'core/_google_button.html' %}
     <form method="post" class="space-y-7">
       {% csrf_token %}
       {% include 'core/_form.html' %}
