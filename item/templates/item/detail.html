@@ -13,9 +13,9 @@
 <div class="px-5 sm:px-8 py-10 sm:py-16">
   <div class="max-w-7xl mx-auto">
 
-    <nav class="caps text-ivory/40 mb-8">
+    <nav class="caps text-ivory/60 mb-8">
       <a href="{% url 'item:items' %}" class="hover:text-ivory transition-colors">Collection</a>
-      <span class="mx-2 text-ivory/20">/</span>
+      <span class="mx-2 text-ivory/60">/</span>
       <a href="{% url 'item:items' %}?category={{ item.category.id }}" class="hover:text-ivory transition-colors">{{ item.category.name }}</a>
     </nav>
 
@@ -59,11 +59,11 @@
         <p class="caps text-antique mb-4">{{ item.category.name }}</p>
 
         <h1 class="font-display text-3xl sm:text-4xl md:text-5xl leading-tight mb-6
-                   {% if item.is_sold %}text-ivory/50{% endif %}">{{ item.name }}</h1>
+                   {% if item.is_sold %}text-ivory/60{% endif %}">{{ item.name }}</h1>
 
         <div class="rule mb-6"></div>
 
-        <p class="caps text-lg mb-8 {% if item.is_sold %}text-ivory/30 line-through{% else %}text-antique{% endif %}">
+        <p class="caps text-lg mb-8 {% if item.is_sold %}text-ivory/60 line-through{% else %}text-antique{% endif %}">
           ZMW {{ item.price|floatformat:2 }}
         </p>
 
@@ -90,7 +90,7 @@
 
         {% if item.created_by == request.user %}
           <div class="border border-ivory/20 p-5 mb-8">
-            <p class="caps text-ivory/50 mb-4">Your listing</p>
+            <p class="caps text-ivory/60 mb-4">Your listing</p>
             <div class="flex flex-col sm:flex-row gap-3">
               <a href="{% url 'item:edit' item.id %}"
                  class="flex-1 text-center caps text-[10px] py-3 bg-ivory text-obsidian hover:bg-antique transition-colors">
@@ -108,7 +108,7 @@
           </div>
         {% elif item.is_sold %}
           <div class="mb-8">
-            <span class="block w-full text-center caps py-4 border border-ivory/15 text-ivory/30 mb-4">No longer available</span>
+            <span class="block w-full text-center caps py-4 border border-ivory/15 text-ivory/60 mb-4">No longer available</span>
             <p class="text-sm text-ivory-dim">
               This one has found a home.
               <a href="{% url 'core:contact' %}" class="text-antique hover:underline">Ask us to watch for something similar.</a>
@@ -144,7 +144,7 @@
         <div class="flex items-end justify-between gap-4 mb-8">
           <h2 class="font-display text-2xl sm:text-3xl md:text-4xl">You might also like</h2>
           <a href="{% url 'item:items' %}?category={{ item.category.id }}"
-             class="caps text-ivory/50 hover:text-ivory transition-colors whitespace-nowrap">More {{ item.category.name|lower }}</a>
+             class="caps text-ivory/60 hover:text-ivory transition-colors whitespace-nowrap">More {{ item.category.name|lower }}</a>
         </div>
         <div class="rule mb-10"></div>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10 sm:gap-x-gutter">

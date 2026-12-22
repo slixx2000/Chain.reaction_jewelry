@@ -34,6 +34,17 @@ class CartTests(TestCase):
         self.add()
         self.assertEqual(self.client.session.get('cart_key', {}), {})
 
+    def test_errors_stay_on_screen_but_confirmations_clear_themselves(self):
+        page = self.client.post(
+            reverse('cart:add_to_cart', args=[self.item.id]), follow=True).content.decode()
+        self.assertIn('role="status" data-autohide', page)
+
+        self.item.is_sold = True
+        self.item.save()
+        page = self.client.get(reverse('orders:checkout'), follow=True).content.decode()
+        self.assertIn('role="alert"', page)
+        self.assertNotIn('role="status" data-autohide', page)
+
     def test_deleted_item_does_not_break_the_bag(self):
         self.add()
         self.item.delete()

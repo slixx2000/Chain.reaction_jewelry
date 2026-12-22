@@ -12,7 +12,7 @@ label above its rule. Expects `form`.
 
 {% for field in form %}
     <div>
-        <label for="{{ field.id_for_label }}" class="caps text-ivory/50 block mb-2">
+        <label for="{{ field.id_for_label }}" class="caps text-ivory/60 block mb-2">
             {{ field.label }}{% if field.field.required %} <span class="text-antique">*</span>{% endif %}
         </label>
         {{ field }}
@@ -20,7 +20,7 @@ label above its rule. Expects `form`.
             <p class="text-sm text-burgundy-light mt-2">{{ error }}</p>
         {% endfor %}
         {% if field.help_text %}
-            <p class="text-xs text-ivory/40 mt-2 leading-relaxed">{{ field.help_text|safe }}</p>
+            <p class="text-xs text-ivory/60 mt-2 leading-relaxed">{{ field.help_text|safe }}</p>
         {% endif %}
     </div>
 {% endfor %}

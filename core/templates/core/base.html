@@ -157,9 +157,11 @@
   </div>
 
 {% if messages %}
-  <div id="flash-messages" role="status" class="transition-opacity duration-500">
+  <div id="flash-messages">
     {% for message in messages %}
-      <div class="px-6 py-3 flex items-center justify-between gap-4 caps {% if message.tags == 'error' %}bg-burgundy text-ivory{% else %}bg-ivory text-obsidian{% endif %}">
+      {# Errors stay until dismissed; they usually say what to do next. #}
+      <div {% if message.tags == 'error' %}role="alert"{% else %}role="status" data-autohide{% endif %}
+           class="transition-opacity duration-500 px-6 py-3 flex items-center justify-between gap-4 caps {% if message.tags == 'error' %}bg-burgundy text-ivory{% else %}bg-ivory text-obsidian{% endif %}">
         <p>{{ message }}</p>
         <button type="button" aria-label="Dismiss" class="text-xl leading-none opacity-70 hover:opacity-100" onclick="this.parentElement.remove();">&times;</button>
       </div>
@@ -175,20 +177,20 @@
 <footer class="border-t border-ivory/10 bg-obsidian px-5 sm:px-8 pt-16 pb-8">
     <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-12 gap-8">
         <div class="col-span-2 md:col-span-5">
-            <span class="block font-display text-2xl uppercase tracking-tight text-ivory/50 mb-4">Chain Reaction</span>
+            <span class="block font-display text-2xl uppercase tracking-tight text-ivory/60 mb-4">Chain Reaction</span>
             <p class="text-sm text-ivory-dim max-w-xs">
                 A curated jewelry edit. Chosen abroad, brought to Lusaka.
             </p>
         </div>
         <div class="md:col-span-3 md:col-start-8">
-            <p class="caps text-ivory/40 mb-4">Shop</p>
+            <p class="caps text-ivory/60 mb-4">Shop</p>
             <ul class="space-y-3 text-sm">
                 <li><a href="{% url 'item:items' %}" class="text-ivory-dim hover:text-antique transition-colors">All pieces</a></li>
                 <li><a href="{% url 'cart:cart_summary' %}" class="text-ivory-dim hover:text-antique transition-colors">Your bag</a></li>
             </ul>
         </div>
         <div class="md:col-span-2">
-            <p class="caps text-ivory/40 mb-4">Reach us</p>
+            <p class="caps text-ivory/60 mb-4">Reach us</p>
             <ul class="space-y-3 text-sm">
                 <li><a href="{% url 'core:contact' %}" class="text-ivory-dim hover:text-antique transition-colors">Contact</a></li>
                 <li><a href="{% url 'core:returns' %}" class="text-ivory-dim hover:text-antique transition-colors">Returns</a></li>
@@ -198,12 +200,11 @@
         </div>
     </div>
     <div class="max-w-7xl mx-auto mt-12 pt-6 border-t border-ivory/10">
-        <p class="text-xs text-ivory/40">&copy; 2024-2026 Chain Reaction &middot; Lusaka, Zambia</p>
+        <p class="text-xs text-ivory/60">&copy; 2024-2026 Chain Reaction &middot; Lusaka, Zambia</p>
     </div>
 </footer>
 <script>
   (function () {
-    const flash = document.getElementById('flash-messages');
     const backButton = document.getElementById('back-button');
     const toggle = document.getElementById('menu-toggle');
     const panel = document.getElementById('menu-panel');
@@ -216,15 +217,12 @@
     const modalItemPrice = document.getElementById('modal-item-price');
     const modalCartCount = document.getElementById('modal-cart-count');
 
-    if (flash) {
+    document.querySelectorAll('#flash-messages [data-autohide]').forEach(function (message) {
       setTimeout(function () {
-        flash.classList.add('opacity-0');
-
-        setTimeout(function () {
-          flash.style.display = 'none';
-        }, 500);
-      }, 3000);
-    }
+        message.classList.add('opacity-0');
+        setTimeout(function () { message.remove(); }, 500);
+      }, 6000);
+    });
 
     if (backButton) {
       backButton.addEventListener('click', function () {

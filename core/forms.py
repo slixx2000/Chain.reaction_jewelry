@@ -7,7 +7,7 @@ from django.contrib.auth.models import User
 # form on the site — auth, checkout and the item forms all import this.
 INPUT = (
     'w-full bg-transparent border-0 border-b border-ivory/30 px-0 py-2 '
-    'text-ivory placeholder-ivory/25 focus:border-antique focus:outline-none '
+    'text-ivory placeholder-ivory/50 focus:border-antique focus:outline-none '
     'focus:ring-0 transition-colors'
 )
 

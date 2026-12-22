@@ -18,13 +18,13 @@
       <!-- Summary first on phones: see the amount before typing. -->
       <aside class="lg:col-span-5 lg:order-2">
         <div class="border border-ivory/20 p-6 lg:sticky lg:top-28">
-          <p class="caps text-ivory/50 mb-6">You are paying for</p>
+          <p class="caps text-ivory/60 mb-6">You are paying for</p>
 
           <ul>
             {% for cart_item in cart_items %}
               <li class="flex justify-between items-baseline gap-4 py-3 border-b border-ivory/10">
                 <span class="text-sm text-ivory-dim truncate">
-                  <span class="text-ivory/40">{{ cart_item.quantity }} &times;</span> {{ cart_item.item.name }}
+                  <span class="text-ivory/60">{{ cart_item.quantity }} &times;</span> {{ cart_item.item.name }}
                 </span>
                 <span class="caps text-[10px] text-ivory whitespace-nowrap">{{ cart_item.total_price|floatformat:2 }}</span>
               </li>
@@ -37,7 +37,7 @@
           </div>
 
           <a href="{% url 'cart:cart_summary' %}"
-             class="block mt-6 caps text-[10px] text-ivory/40 hover:text-ivory transition-colors">
+             class="block mt-6 caps text-[10px] text-ivory/60 hover:text-ivory transition-colors">
             &larr; Edit bag
           </a>
         </div>

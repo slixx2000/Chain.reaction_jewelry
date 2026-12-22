@@ -30,8 +30,8 @@ and price under a hairline rule.
         </div>
 
         <div class="mt-3 flex items-baseline justify-between gap-3">
-            <span class="caps truncate {% if item.is_sold %}text-ivory/40{% else %}text-ivory{% endif %}">{{ item.name }}</span>
-            <span class="caps whitespace-nowrap {% if item.is_sold %}text-ivory/30 line-through{% else %}text-antique{% endif %}">
+            <span class="caps truncate {% if item.is_sold %}text-ivory/60{% else %}text-ivory{% endif %}">{{ item.name }}</span>
+            <span class="caps whitespace-nowrap {% if item.is_sold %}text-ivory/60 line-through{% else %}text-antique{% endif %}">
                 {{ item.price|floatformat:2 }}
             </span>
         </div>
@@ -40,7 +40,7 @@ and price under a hairline rule.
 
     <div class="mt-3">
         {% if item.is_sold %}
-            <span class="block w-full text-center caps text-[10px] py-3 border border-ivory/15 text-ivory/30">Sold</span>
+            <span class="block w-full text-center caps text-[10px] py-3 border border-ivory/15 text-ivory/60">Sold</span>
         {% else %}
             <form method="post" action="{% url 'cart:add_to_cart' item.id %}" class="js-add-to-cart-form"
                   data-item-name="{{ item.name }}" data-item-price="{{ item.price|floatformat:2 }}"
