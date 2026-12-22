@@ -72,6 +72,44 @@ class GoogleSignInTests(TestCase):
         self.assertTrue(User.objects.get(username='joe').check_password('pw'))
         self.assertFalse(GoogleAccount.objects.exists())
 
+    def connect(self, **profile):
+        start = self.client.post(reverse('core:google_connect'))
+        state = parse_qs(urlparse(start.url).query)['state'][0]
+        with patch('core.google.fetch_profile', return_value=PROFILE | profile):
+            return self.client.get(reverse('core:google_callback'), {'code': 'c', 'state': state})
+
+    def test_staff_can_connect_google_while_logged_in(self):
+        boss = User.objects.create_user('boss', 'ada@gmail.com', 'pw', is_staff=True)
+        self.client.force_login(boss)
+        self.assertContains(self.client.get(reverse('dashboard:index')), 'Connect Google')
+        self.assertRedirects(self.connect(), reverse('dashboard:index'))
+        self.assertContains(self.client.get(reverse('dashboard:index')), 'Google is connected')
+        self.client.logout()
+        self.sign_in()
+        self.assertEqual(self.signed_in_as(), str(boss.pk))
+        boss.refresh_from_db()
+        self.assertTrue(boss.check_password('pw'))
+        self.client.logout()
+        self.sign_in(sub='999')  # same address, different Google account
+        self.assertIsNone(self.signed_in_as())
+
+    def test_connecting_needs_a_login_and_an_unused_google_account(self):
+        url = reverse('core:google_connect')
+        self.assertIn('/login/', self.client.post(url).url)
+        self.sign_in()  # a customer now holds sub 111
+        boss = User.objects.create_user('boss', 'boss@gmail.com', 'pw', is_staff=True)
+        self.client.force_login(boss)
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.connect()
+        self.assertFalse(GoogleAccount.objects.filter(user=boss).exists())
+
+    def test_abandoned_connect_does_not_carry_into_another_login(self):
+        boss = User.objects.create_user('boss', 'boss@gmail.com', 'pw', is_staff=True)
+        self.client.force_login(boss)
+        self.client.post(reverse('core:google_connect'))
+        self.sign_in()  # an ordinary sign-in started afterwards
+        self.assertFalse(GoogleAccount.objects.filter(user=boss).exists())
+
     def test_unverified_email_and_closed_accounts_are_refused(self):
         self.sign_in(email_verified=False)
         self.assertFalse(User.objects.exists())

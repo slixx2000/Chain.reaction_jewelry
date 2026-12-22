@@ -24,6 +24,7 @@ urlpatterns = [
                 extra_context={'google_enabled': google.enabled})
         )), name='login'),
     path('login/google/', views.google_start, name='google_start'),
+    path('login/google/connect/', views.google_connect, name='google_connect'),
     path('login/google/callback/', views.google_callback, name='google_callback'),
     path('logout/', views.logout, name='logout'),
 

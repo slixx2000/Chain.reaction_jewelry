@@ -3,12 +3,26 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils.html import format_html
 
-from .models import SiteContent
+from .models import GoogleAccount, SiteContent
 
 admin.site.site_header = 'Chain Reaction'
 admin.site.site_title = 'Chain Reaction admin'
 admin.site.index_title = 'Shop management'
 admin.site.empty_value_display = '—'
+
+
+@admin.register(GoogleAccount)
+class GoogleAccountAdmin(admin.ModelAdmin):
+    """Delete a row to disconnect Google. Links are only ever made by signing in."""
+
+    list_display = ('user',)
+    fields = ('user',)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(SiteContent)
