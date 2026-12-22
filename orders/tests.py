@@ -311,6 +311,13 @@ class ReceiptEmailTests(CheckoutMixin, TestCase):
         self.assertEqual(mimetype, 'text/html')
         self.assertIn('Gold Band', html)
 
+    def test_buyers_are_told_who_pays_for_delivery(self):
+        self.assertContains(self.client.get(reverse('orders:checkout')), 'You pay the driver')
+        self.checkout()
+        receipt = mail.outbox[0]
+        self.assertIn('You pay the driver', receipt.body)
+        self.assertIn('You pay the driver', receipt.alternatives[0][0])
+
     @override_settings(SITE_URL='https://shop.example')
     def test_receipt_links_to_the_public_order_url(self):
         order = self.checkout()

@@ -53,7 +53,7 @@ external CSS, so none of the site's Tailwind applies here.
                   <td style="padding:16px;font-size:14px;line-height:1.5;">
                     <strong style="display:block;margin-bottom:4px;">Delivering to</strong>
                     {{ order.delivery_address|linebreaksbr }}
-                    <span style="display:block;margin-top:8px;color:#666;">We'll be in touch shortly to arrange delivery.</span>
+                    <span style="display:block;margin-top:8px;color:#666;">We'll be in touch shortly to arrange delivery. {% include 'core/_delivery.txt' %}</span>
                   </td>
                 </tr>
               </table>

@@ -14,6 +14,7 @@ Delivering to:
 {{ order.delivery_address }}
 
 We'll be in touch shortly to arrange delivery.
+{% include 'core/_delivery.txt' %}
 
 Track this order: {{ order_url }}
 
