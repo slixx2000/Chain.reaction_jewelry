@@ -153,7 +153,7 @@ Landing page and shared chrome follow an editorial system: obsidian/ink
 surfaces, warm ivory text, antique gold used sparingly as an accent, Bodoni
 Moda display over Hanken Grotesk body, **sharp 0px corners**, hairline ivory
 rules, no shadows (depth comes from tonal layering and the `.grain` overlay),
-and deliberate asymmetry. Tokens live in the Tailwind config in `base.html`,
+and deliberate asymmetry. Tokens live in `static/tailwind.config.js`,
 which is the source of truth — every page is on them and the older `chain-*`
 palette has been deleted, so do not reintroduce it.
 
@@ -176,8 +176,10 @@ partial include itself and blew the stack.
 
 ## Conventions
 
-- Tailwind comes from the CDN in `base.html`; the palette and fonts are defined
-  inline in that `<script>` block. New tokens go there, not in a config file.
+- Tailwind is pinned to 3.4.17. Development (`DEBUG`, from 127.0.0.1) uses the CDN
+  script; the Dockerfile builds `static/site.css` for production. Both read
+  `static/tailwind.config.js`, so new tokens go there. The build finds classes by
+  reading templates and `.py` files: write class names whole, never assembled.
 - Form field styling lives in Python: `INPUT` in `core/forms.py`, applied via
   `StyledFormMixin` (auth forms) or `Meta.widgets` (`ItemForm`). Templates never
   restate it.

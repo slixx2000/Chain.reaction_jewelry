@@ -3,38 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        colors: {
-          // "Obsidian & Gold" editorial system. The older chain-* palette is
-          // gone — every page is on these tokens now.
-          obsidian: "#090909",
-          ink: "#131410",
-          charcoal: "#151515",
-          "charcoal-high": "#1c1c18",
-          ivory: "#f1eee7",
-          "ivory-dim": "#c4c7c7",
-          antique: "#d6a21a",
-          burgundy: "#5c0715",
-          // Legible error text on obsidian; the burgundy itself is too dark.
-          "burgundy-light": "#e08e9a",
-        },
-        fontFamily: {
-          display: ['"Bodoni Moda"', 'Georgia', 'serif'],
-          body: ['"Hanken Grotesk"', 'system-ui', 'sans-serif'],
-        },
-        letterSpacing: { caps: '0.15em' },
-        spacing: { gutter: '24px', 'section-gap': '160px' },
-      }
-    }
-  }
-</script>
     <style>
       body { font-family: 'Hanken Grotesk', system-ui, sans-serif; }
       /* Paper grain — the design system uses texture instead of shadows. */
@@ -50,6 +21,18 @@
         background-image: repeating-linear-gradient(45deg,
           rgba(241,238,231,.05) 0 1px, transparent 1px 14px);
       }
+      /* A photo still on its way: added and removed by the script below. */
+      .photo-loading {
+        color: transparent;  /* hides the alt text while it loads */
+        background: linear-gradient(100deg, #1a1a17 35%, #3a392f 50%, #1a1a17 65%) 0 0 / 300% 100%;
+        animation: photo-sweep 1.6s linear infinite;
+      }
+      .photo-in { animation: photo-in .4s ease-out; }
+      @keyframes photo-sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
+      @keyframes photo-in { from { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) {
+        .photo-loading, .photo-in { animation: none; }
+      }
     </style>
     <meta name="description" content="{% block description %}Chain Reaction — a curated jewelry edit. Sourced abroad, brought to Lusaka.{% endblock %}">
     <title>{% block title %}Contemporary Jewelry{% endblock %} | Chain Reaction</title>
@@ -59,6 +42,13 @@
     {# Without og:title and og:description, previews use the title and description above. #}
     {% block social %}{% endblock %}
     {% block extra_head %}{% endblock %}
+    {# Last, so utilities such as text-[10px] win over .caps and page styles. #}
+    {% if debug %}
+      <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+      <script src="{% static 'tailwind.config.js' %}"></script>
+    {% else %}
+      <link rel="stylesheet" href="{% static 'site.css' %}">
+    {% endif %}
 </head>
 <body class="overflow-x-hidden bg-ink text-ivory selection:bg-antique selection:text-obsidian">
   <div class="grain" aria-hidden="true"></div>
@@ -192,7 +182,7 @@
         <div class="md:col-span-2">
             <p class="caps text-ivory/60 mb-4">Reach us</p>
             <ul class="space-y-3 text-sm">
-                <li><a href="https://wa.me/260779392370" class="text-ivory-dim hover:text-antique transition-colors">WhatsApp</a></li>
+                <li><a href="{% include 'core/_whatsapp.txt' %}" class="text-ivory-dim hover:text-antique transition-colors">WhatsApp</a></li>
                 <li><a href="{% url 'core:contact' %}" class="text-ivory-dim hover:text-antique transition-colors">Contact</a></li>
                 <li><a href="{% url 'core:delivery' %}" class="text-ivory-dim hover:text-antique transition-colors">Delivery</a></li>
                 <li><a href="{% url 'core:returns' %}" class="text-ivory-dim hover:text-antique transition-colors">Returns</a></li>
@@ -211,6 +201,19 @@
     const toggle = document.getElementById('menu-toggle');
     const panel = document.getElementById('menu-panel');
     const cartCountBadge = document.getElementById('cart-count-badge');
+
+    // Shimmer only for photos that are not here yet; without JS nothing is hidden.
+    document.querySelectorAll('main img').forEach(function (img) {
+      if (img.complete) return;
+      img.classList.add('photo-loading');
+      img.addEventListener('load', function () {
+        img.classList.replace('photo-loading', 'photo-in');
+      }, { once: true });
+      img.addEventListener('error', function () {
+        img.classList.remove('photo-loading');
+      }, { once: true });
+    });
+
     const addToCartForms = document.querySelectorAll('.js-add-to-cart-form');
     const modal = document.getElementById('add-to-cart-modal');
     const closeModalButton = document.getElementById('close-add-to-cart-modal');
@@ -296,12 +299,14 @@
 
     addToCartForms.forEach(function (form) {
       const button = form.querySelector('button[type="submit"]');
+      const buttonText = button ? button.textContent : '';
 
       form.addEventListener('submit', function (event) {
         event.preventDefault();
 
         if (button) {
           button.disabled = true;
+          button.textContent = 'Adding…';
           button.classList.add('opacity-60', 'cursor-not-allowed');
         }
 
@@ -377,6 +382,7 @@
           .finally(function () {
             if (button) {
               button.disabled = false;
+              button.textContent = buttonText;
               button.classList.remove('opacity-60', 'cursor-not-allowed');
             }
           });

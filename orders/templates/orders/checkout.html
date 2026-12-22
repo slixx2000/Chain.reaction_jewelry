@@ -47,7 +47,7 @@
       </aside>
 
       <!-- Form -->
-      <form method="post" class="lg:col-span-7 lg:order-1 space-y-8">
+      <form id="pay-form" method="post" class="lg:col-span-7 lg:order-1 space-y-8">
         {% csrf_token %}
         {% include 'core/_form.html' %}
 
@@ -59,12 +59,29 @@
           </p>
         </div>
 
-        <button type="submit"
-                class="w-full caps py-5 bg-ivory text-obsidian hover:bg-antique transition-colors">
+        <button type="submit" aria-live="polite"
+                class="w-full caps py-5 bg-ivory text-obsidian hover:bg-antique transition-colors disabled:bg-antique disabled:cursor-wait">
           Pay ZMW {{ total|floatformat:2 }}
         </button>
       </form>
     </div>
   </div>
 </div>
+
+<script>
+  (function () {
+    const form = document.getElementById('pay-form');
+    const button = form.querySelector('button[type="submit"]');
+    const label = button.textContent;
+    form.addEventListener('submit', function () {
+      button.disabled = true;
+      button.textContent = 'Sending prompt to your phone…';
+    });
+    // The Back button can restore this page exactly as it was left.
+    window.addEventListener('pageshow', function () {
+      button.disabled = false;
+      button.textContent = label;
+    });
+  })();
+</script>
 {% endblock %}

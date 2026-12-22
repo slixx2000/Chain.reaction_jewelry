@@ -1,4 +1,13 @@
 # Works on Fly.io, Render, Koyeb, Cloud Run — anywhere that takes a container.
+
+# One small stylesheet with only the classes the site uses.
+FROM node:22-slim AS css
+WORKDIR /app
+RUN npm install --global tailwindcss@3.4.17
+COPY . .
+RUN echo '@tailwind base; @tailwind components; @tailwind utilities;' \
+    | tailwindcss -c static/tailwind.config.js -i - -o static/site.css --minify
+
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -16,6 +25,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
+COPY --from=css /app/static/site.css static/site.css
 
 # Static files are built into the image. A dummy key is fine here: this runs at
 # build time with no database and no secrets available.

@@ -48,7 +48,19 @@
           ({{ order.operator|upper }}). Enter your mobile money PIN to approve
           <span class="text-ivory">ZMW {{ order.total|floatformat:2 }}</span>.
         </p>
-        <p class="text-sm text-ivory/60 mt-4">This page updates on its own — no need to refresh.</p>
+        <p id="still-checking" class="text-sm text-ivory/60 mt-4">This page updates on its own — no need to refresh.</p>
+        <div id="stopped-checking" role="status" class="hidden border border-antique/60 p-5 mt-6">
+          <p class="text-sm text-ivory-dim mb-5">
+            We haven't seen your payment yet, so this page has stopped checking.
+            If you approved it, press check again before you do anything else.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button id="check-again" type="button"
+                    class="flex-1 caps py-4 bg-ivory text-obsidian hover:bg-antique transition-colors">Check again</button>
+            <a href="{% include 'core/_whatsapp.txt' %}?text={% filter urlencode:'' %}Hi, I need help with my order {{ order.reference }}{% endfilter %}"
+               class="flex-1 text-center caps py-4 border border-ivory/40 text-ivory hover:bg-ivory hover:text-obsidian transition-colors">WhatsApp us</a>
+          </div>
+        </div>
         <p class="text-sm text-ivory/60 mt-4">
           No prompt, or the wrong number? Wait {{ hold_minutes }} minutes, then try again from your bag.
           If you have already approved it, please don't pay twice.
@@ -114,12 +126,17 @@
       return;
     }
 
-    // Mobile money approval takes a while; poll for a few minutes then stop.
-    let attempts = 0;
-    const timer = setInterval(function () {
+    // Mobile money approval takes a while; poll for five minutes, then say so.
+    const checking = document.getElementById('still-checking');
+    const stopped = document.getElementById('stopped-checking');
+    let attempts, timer;
+
+    function check() {
       attempts += 1;
       if (attempts > 60) {
         clearInterval(timer);
+        checking.classList.add('hidden');
+        stopped.classList.remove('hidden');
         return;
       }
 
@@ -132,7 +149,20 @@
           }
         })
         .catch(function () { /* transient — try again on the next tick */ });
-    }, 5000);
+    }
+
+    function start() {
+      attempts = 0;
+      stopped.classList.add('hidden');
+      checking.classList.remove('hidden');
+      timer = setInterval(check, 5000);
+    }
+
+    document.getElementById('check-again').addEventListener('click', function () {
+      start();
+      check();
+    });
+    start();
   })();
 </script>
 {% endblock %}
