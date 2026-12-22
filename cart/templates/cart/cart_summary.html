@@ -37,7 +37,7 @@
                 <div class="flex-1 min-w-0">
                   <div class="flex items-baseline justify-between gap-4">
                     <a href="{% url 'item:detail' pk=cart_item.item.pk %}"
-                       class="caps text-ivory hover:text-antique transition-colors truncate">{{ cart_item.item.name }}</a>
+                       class="caps text-ivory hover:text-antique transition-colors break-words min-w-0">{{ cart_item.item.name }}</a>
                     <span class="caps text-antique whitespace-nowrap">{{ cart_item.total_price|floatformat:2 }}</span>
                   </div>
 
