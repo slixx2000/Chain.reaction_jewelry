@@ -9,19 +9,23 @@ services:
     env_file: .env
     # 2 workers, not the Dockerfile's 3 — 2 GB OOMs otherwise.
     # DATABASE_URL points at /app/data, so migrate writes to the mounted volume.
+    # Keep these lines at one indent: YAML keeps the line break before a deeper
+    # one, and the shell then runs gunicorn without its options.
+    # exec, so a redeploy lets gunicorn finish the requests it is serving.
     command: >
       sh -c "python manage.py migrate --noinput &&
-             gunicorn chainreaction.wsgi:application
-               --bind 0.0.0.0:8000 --workers 2 --timeout 60
-               --access-logfile - --error-logfile -"
+      exec gunicorn chainreaction.wsgi:application
+      --bind 0.0.0.0:8000 --workers 2 --timeout 60
+      --access-logfile - --error-logfile -"
     volumes:
       - ./data:/app/data
       - ./media:/app/media
     expose:
       - "8000"
 
-  # Every 10 minutes: settle orders whose webhook was missed, and save the day's
-  # database copy to ./data/backups (a no-op once today's exists).
+  # Every 10 minutes: settle orders whose webhook was missed, drop expired
+  # sessions, and save the day's database copy to ./data/backups (a no-op once
+  # today's exists).
   jobs:
     build: .
     restart: unless-stopped
@@ -29,6 +33,7 @@ services:
     command: >
       sh -c "while sleep 600; do
                python manage.py reconcile_orders;
+               python manage.py clearsessions;
                python manage.py backup_db;
              done"
     volumes:

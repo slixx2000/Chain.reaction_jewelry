@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.contrib.auth.models import User
+from django.contrib.sessions.models import Session
 from django.test import TestCase
 from django.urls import reverse
 
@@ -27,6 +28,13 @@ class CartTests(TestCase):
         ))
         response = self.client.get(reverse('cart:cart_summary'))
         self.assertContains(response, 'ZMW 301.00')
+
+    def test_just_looking_leaves_no_session_behind(self):
+        for url in (reverse('core:index'), self.item.get_absolute_url(), reverse('cart:cart_summary')):
+            self.client.get(url)
+        self.assertFalse(Session.objects.exists())
+        self.add()
+        self.assertEqual(Session.objects.count(), 1)
 
     def test_sold_item_cannot_be_added(self):
         self.item.is_sold = True

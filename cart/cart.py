@@ -6,17 +6,16 @@ class Cart:
 
     def __init__(self, request):
         self.session = request.session
-        cart = self.session.get('cart_key')
-        if not cart:
-            cart = self.session['cart_key'] = {}
-        self.cart = cart
+        # Not stored until something is added: this runs on every page, and
+        # storing an empty bag left a session row behind for each passing bot.
+        self.cart = self.session.get('cart_key') or {}
 
     def add(self, item):
         self.cart[str(item.id)] = {'quantity': 1}
         self.save()
 
     def save(self):
-        self.session.modified = True
+        self.session['cart_key'] = self.cart
 
     def remove(self, item):
         item_id = str(item.id)
@@ -25,7 +24,7 @@ class Cart:
             self.save()
 
     def clear(self):
-        self.cart = self.session['cart_key'] = {}
+        self.cart = {}
         self.save()
 
     def __iter__(self):

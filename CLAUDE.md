@@ -36,8 +36,8 @@ An order can be paid without its webhook arriving (sleeping host, redeploy,
 network blip). `manage.py reconcile_orders` and the token-protected
 `POST /orders/cron/reconcile/` sweep those up — one of them **must** be on a
 schedule in production, or money arrives unrecorded. The `jobs` service in
-`docker-compose.yml` runs it every 10 minutes, along with `backup_db`, which
-keeps 14 daily SQLite copies in `data/backups/`.
+`docker-compose.yml` runs it every 10 minutes, along with `clearsessions` and
+`backup_db`, which keeps 14 daily SQLite copies in `data/backups/`.
 
 Tests live in `cart/tests.py` (cart behaviour, delete authorization),
 `core/tests_production.py` (password reset, uploads, error pages) and
