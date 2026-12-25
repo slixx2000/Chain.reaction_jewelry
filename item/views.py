@@ -1,9 +1,12 @@
+import json
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.paginator import Paginator
 from django.db.models import Q
-from django.http import Http404, HttpResponse
+from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404, redirect
+from django.utils.safestring import mark_safe
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_POST
 
@@ -43,25 +46,55 @@ def items(request):
         },
     )
 
+def structured_data(request, item, photos):
+    """schema.org JSON-LD: lets Google show the price and stock with a result."""
+    images = [photo.image.url for photo in (item, *photos) if photo.image]
+    url = request.build_absolute_uri(item.get_absolute_url())
+    data = {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        'name': item.name,
+        'description': item.description,
+        'sku': str(item.pk),
+        'category': item.category.name,
+        'material': item.material,
+        'size': item.size,
+        'image': [request.build_absolute_uri(image) for image in images],
+        'url': url,
+        'offers': {
+            '@type': 'Offer',
+            'url': url,
+            'price': f'{item.price:.2f}',
+            'priceCurrency': 'ZMW',
+            'availability': f"https://schema.org/{'SoldOut' if item.is_sold else 'InStock'}",
+        },
+    }
+    # Escaping "<" keeps a "</script>" typed into a description from ending the tag.
+    return mark_safe(json.dumps({k: v for k, v in data.items() if v}).replace('<', '\\u003c'))
+
+
 def detail(request, pk):
     item = get_object_or_404(Item.objects.select_related('category'), pk=pk)
     related_items = Item.objects.filter(
         category=item.category, is_sold=False
     ).exclude(pk=item.pk)[:4]
 
+    photos = item.photos.all()
+
     return render(request, 'item/detail.html', {
         'item': item,
-        'photos': item.photos.all(),
+        'photos': photos,
+        'structured_data': structured_data(request, item, photos),
         'related_items': related_items,
     })
 
 @cache_control(public=True, max_age=86400)
 def share_image(request, pk):
-    """The piece's photo as a small JPEG, for link previews."""
+    """The piece's photo, name and price as one picture, for link previews."""
     item = get_object_or_404(Item, pk=pk)
-    if not item.image:
-        raise Http404
-    return HttpResponse(images.share_jpeg(item.card_image), content_type='image/jpeg')
+    price = 'Sold out' if item.is_sold else f'ZMW {item.price:.2f}'
+    return HttpResponse(images.share_card(item.image, item.name, price, sold=item.is_sold),
+                        content_type='image/jpeg')
 
 
 # Signup is open to anyone, so being logged in is not enough to sell here.

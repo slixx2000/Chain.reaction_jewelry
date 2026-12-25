@@ -1,5 +1,9 @@
 {% comment %}
-Picture for WhatsApp and Facebook link previews. Expects `piece`.
+Picture for WhatsApp and Facebook link previews. Expects `card`, a path on this site.
+The size lets Facebook show the picture the very first time a link is shared.
 {% endcomment %}
-{% if piece.image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% url 'item:share_image' piece.pk %}">
-    <meta name="twitter:card" content="summary_large_image">{% endif %}
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ card }}">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">

@@ -8,6 +8,7 @@ app_name = 'core'
 
 urlpatterns = [
     path('', views.index, name='index'),
+    path('share.jpg', views.share_image, name='share_image'),
     path('contact/', views.contact, name='contact'),
     path('terms/', views.legal, {'page': 'terms'}, name='terms'),
     path('privacy/', views.legal, {'page': 'privacy'}, name='privacy'),

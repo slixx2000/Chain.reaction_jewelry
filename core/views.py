@@ -3,15 +3,16 @@ from django.contrib import messages
 from django.contrib.auth import login as auth_login, logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.utils.crypto import constant_time_compare, get_random_string
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_POST
 from django_ratelimit.decorators import ratelimit
 from item.models import Category
-from . import google, storefront
+from . import google, images, storefront
 from .forms import SignUpForm
 from .models import SiteContent
 # Create your views here.
@@ -31,6 +32,16 @@ def index(request):
             available_count=Count('items', filter=Q(items__is_sold=False))
         ).filter(available_count__gt=0),
     })
+
+@cache_control(public=True, max_age=86400)
+def share_image(request):
+    """Link preview for every page that is not a product, led by the newest piece."""
+    newest = storefront.new_arrivals(1)
+    return HttpResponse(
+        images.share_card(newest[0].image if newest else None,
+                          'A curated jewelry edit', 'Lusaka, Zambia'),
+        content_type='image/jpeg')
+
 
 def contact(request):
     return render(request, 'core/contact.html')
