@@ -1,3 +1,4 @@
+import json
 import re
 import tempfile
 from decimal import Decimal
@@ -296,19 +297,48 @@ class ProductDetailTests(TestCase):
         self.assertEqual(photo.image.name, name)
 
     def test_shared_links_carry_the_price_and_a_jpeg_photo(self):
-        self.assertNotContains(self.page(), 'og:image')  # No photo, no broken preview.
+        url = reverse('item:share_image', args=[self.item.pk])
+        self.assertEqual(self.client.get(url).status_code, 200)  # No photo, still a card.
 
         buffer = BytesIO()
         Image.new('RGBA', (900, 1200)).save(buffer, format='PNG')
         self.item.image = SimpleUploadedFile('band.png', buffer.getvalue(), 'image/png')
         self.item.save()
 
-        url = reverse('item:share_image', args=[self.item.pk])
-        self.assertContains(self.page(), f'content="http://testserver{url}"')
+        self.assertContains(self.page(), f'content="http://testserver{self.item.share_image_url}"')
         self.assertContains(self.page(), 'content="ZMW 10.00"')
         response = self.client.get(url)
         self.assertEqual(response['Content-Type'], 'image/jpeg')
-        self.assertEqual(Image.open(BytesIO(response.content)).format, 'JPEG')
+        card = Image.open(BytesIO(response.content))
+        self.assertEqual((card.format, card.size), ('JPEG', (1200, 630)))
+
+    def test_preview_address_changes_with_the_price_and_when_sold(self):
+        seen = {self.item.share_image_url}
+        self.item.price = Decimal('12.00')
+        seen.add(self.item.share_image_url)
+        self.item.is_sold = True
+        seen.add(self.item.share_image_url)
+        self.assertEqual(len(seen), 3)
+
+    def test_very_long_names_still_make_a_card(self):
+        self.item.name = 'W' * 255
+        self.item.save()
+        url = reverse('item:share_image', args=[self.item.pk])
+        self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_google_gets_price_and_stock_and_cannot_be_broken_out_of(self):
+        def data():
+            body = self.page().content.decode()
+            return json.loads(re.search(r'ld\+json">(.*?)</script>', body, re.S).group(1))
+
+        self.item.description = '</script><b>"Bold" & bright'
+        self.item.save()
+        self.assertEqual(data()['description'], self.item.description)
+        self.assertEqual(data()['offers']['price'], '10.00')
+        self.assertEqual(data()['offers']['availability'], 'https://schema.org/InStock')
+        self.item.is_sold = True
+        self.item.save()
+        self.assertEqual(data()['offers']['availability'], 'https://schema.org/SoldOut')
 
 
 class AskOnWhatsAppTests(TestCase):

@@ -82,6 +82,13 @@ best sellers) and is the **single** source for it. `core.views.index` renders
 from it and `ItemAdmin`'s "Shows on" column reports from it — a second copy
 would drift and the admin would start lying about where a piece appears.
 
+Link previews are drawn by `images.share_card` (photo, name, price) and served at
+`item:share_image`; `core:share_image` is the shop card every other page gets.
+Link to a piece's card through `Item.share_image_url`, whose `?v=` changes with
+the price, or chat apps keep showing the old one. The sitemap (`core/sitemaps.py`),
+`robots.txt` and the JSON-LD in `item.views.structured_data` take the domain from
+the request: never hard-code it.
+
 `ItemAdmin.get_list_display` is built per request so the placement lookup runs
 once per page rather than once per row; never cache that on the ModelAdmin
 instance, which is a long-lived singleton shared across threads.

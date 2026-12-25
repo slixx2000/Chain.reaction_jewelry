@@ -1,3 +1,5 @@
+from zlib import crc32
+
 from django.contrib.auth.models import User
 from django.db import models
 
@@ -87,6 +89,14 @@ class Item(models.Model):
     def get_absolute_url(self):
         from django.urls import reverse
         return reverse('item:detail', kwargs={'pk': self.pk})
+
+    @property
+    def share_image_url(self):
+        """Link preview card. Apps cache it by address, so the address changes
+        whenever something drawn on the card does."""
+        from django.urls import reverse
+        drawn = f'{self.name}|{self.price:.2f}|{self.is_sold}|{self.image}'
+        return f"{reverse('item:share_image', args=[self.pk])}?v={crc32(drawn.encode()):x}"
 
     @property
     def badge_classes(self):

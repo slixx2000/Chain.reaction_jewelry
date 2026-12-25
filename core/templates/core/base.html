@@ -40,7 +40,7 @@
     <meta property="og:site_name" content="Chain Reaction">
     <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
     {# Without og:title and og:description, previews use the title and description above. #}
-    {% block social %}{% endblock %}
+    {% block social %}{% url 'core:share_image' as card %}{% include 'core/_share_image.html' %}{% endblock %}
     {% block extra_head %}{% endblock %}
     {# Last, so utilities such as text-[10px] win over .caps and page styles. #}
     {% if debug %}

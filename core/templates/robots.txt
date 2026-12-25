@@ -10,4 +10,4 @@ Disallow: /signup/
 Disallow: /password-reset/
 Disallow: /reset/
 
-Sitemap: https://chainreactionjewelry.site/sitemap.xml
+Sitemap: {{ request.scheme }}://{{ request.get_host }}{% url 'sitemap' %}

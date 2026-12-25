@@ -13,6 +13,7 @@ from django.urls import reverse
 from PIL import Image
 
 from core.validators import validate_image_upload
+from item.models import Category, Item
 
 
 def make_image(fmt='JPEG', size=(40, 40)):
@@ -120,7 +121,6 @@ class ImagePipelineTests(TestCase):
     """A raw phone photo must never reach a customer's browser."""
 
     def setUp(self):
-        from item.models import Category, Item
         self.owner = User.objects.create_user('seller', password='x')
         self.category = Category.objects.create(name='Rings')
         self.Item = Item
@@ -303,6 +303,22 @@ class LegalAndDiscoveryTests(TestCase):
         self.assertEqual(response['Content-Type'], 'text/plain')
         for path in ('/admin/', '/cart/', '/orders/', '/dashboard/'):
             self.assertContains(response, f'Disallow: {path}')
+
+    def test_sitemap_lists_what_is_for_sale_on_whatever_domain_is_asked(self):
+        category = Category.objects.create(name='Rings')
+        here, gone = (Item.objects.create(category=category, name=str(sold), price=1, is_sold=sold)
+                      for sold in (False, True))
+        with self.settings(ALLOWED_HOSTS=['new.example']):
+            sitemap = self.client.get('/sitemap.xml', headers={'host': 'new.example'})
+            robots = self.client.get('/robots.txt', headers={'host': 'new.example'})
+        self.assertContains(sitemap, f'<loc>http://new.example{here.get_absolute_url()}</loc>')
+        self.assertNotContains(sitemap, gone.get_absolute_url())
+        self.assertContains(robots, 'Sitemap: http://new.example/sitemap.xml')
+
+    def test_pages_without_a_piece_get_the_shop_card(self):
+        card = reverse('core:share_image')
+        self.assertContains(self.client.get(reverse('core:contact')), f'http://testserver{card}')
+        self.assertEqual(self.client.get(card)['Content-Type'], 'image/jpeg')
 
     def test_favicon_is_referenced(self):
         self.assertContains(self.client.get(reverse('core:index')), 'favicon.svg')
