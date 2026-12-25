@@ -14,6 +14,7 @@ urlpatterns = [
     path('privacy/', views.legal, {'page': 'privacy'}, name='privacy'),
     path('returns/', views.legal, {'page': 'returns'}, name='returns'),
     path('delivery/', views.legal, {'page': 'delivery'}, name='delivery'),
+    path('size-guide/', views.legal, {'page': 'size_guide'}, name='size_guide'),
     path('signup/', views.signup, name='signup'),
     # Brute force is throttled per IP and per username, so one attacker cannot
     # spread attempts across usernames, nor lock a victim out from one address.

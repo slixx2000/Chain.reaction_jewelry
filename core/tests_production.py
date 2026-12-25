@@ -283,6 +283,7 @@ class RateLimitTests(TestCase):
 
 class LegalAndDiscoveryTests(TestCase):
     def test_legal_pages_render(self):
+        self.assertContains(self.client.get(reverse('core:size_guide')), '18.9 mm')  # US 9
         for name in ('terms', 'privacy', 'returns'):
             response = self.client.get(reverse(f'core:{name}'))
             self.assertEqual(response.status_code, 200, name)

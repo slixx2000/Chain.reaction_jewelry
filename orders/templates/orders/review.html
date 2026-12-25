@@ -1,0 +1,38 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Leave a review{% endblock %}
+{% block main_class %}{% endblock %}
+
+{% block extra_head %}
+<style>
+  div.rating { display: flex; margin-left: -6px; }
+  div.rating label { position: relative; display: block; padding: 0 6px; font-size: 40px; line-height: 1.2;
+                     color: rgba(241, 238, 231, .3); cursor: pointer; }
+  div.rating input { position: absolute; opacity: 0; }
+  div.rating input:focus-visible + span { outline: 1px solid #f1eee7; outline-offset: 2px; }
+  div.rating input:checked + span { color: #d6a21a; }
+  /* Every star up to the chosen one. Separate, so an old browser drops only this. */
+  div.rating > div:has(~ div input:checked) label { color: #d6a21a; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="px-5 sm:px-8 py-16 sm:py-24">
+  <div class="max-w-xl mx-auto">
+    {% if review %}
+      <h1 class="font-display text-4xl sm:text-5xl mb-6">Thank you, {{ review.name }}.</h1>
+      <p role="img" aria-label="{{ review.rating }} out of 5 stars" class="text-antique text-2xl tracking-widest mb-6">{{ review.stars }}</p>
+      <p class="text-ivory-dim mb-10">We have your review. We read each one before it goes on the site.</p>
+      <a href="{% url 'item:items' %}" class="inline-block caps px-10 py-4 border border-ivory/40 text-ivory hover:bg-ivory hover:text-obsidian transition-colors">See the collection</a>
+    {% else %}
+      <h1 class="font-display text-4xl sm:text-5xl mb-6">Has it arrived?</h1>
+      <p class="text-ivory-dim mb-10">Tell us, and the next buyer, how it went.</p>
+      <form method="post" class="space-y-8">
+        {% csrf_token %}
+        {% include 'core/_form.html' %}
+        <button type="submit" class="w-full caps py-5 bg-ivory text-obsidian hover:bg-antique transition-colors">Send review</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

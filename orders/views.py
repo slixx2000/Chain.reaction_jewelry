@@ -5,6 +5,7 @@ import logging
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.signing import BadSignature
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.csrf import csrf_exempt
@@ -13,9 +14,9 @@ from django.views.decorators.http import require_POST
 from django_ratelimit.decorators import ratelimit
 
 from cart.cart import Cart
-from . import bila, services
-from .forms import CheckoutForm
-from .models import Order
+from . import bila, emails, services
+from .forms import CheckoutForm, ReviewForm
+from .models import Order, Review, review_signer
 
 logger = logging.getLogger(__name__)
 
@@ -134,6 +135,27 @@ def order_state(request, reference):
 def order_history(request):
     orders = Order.objects.filter(user=request.user).prefetch_related('items')
     return render(request, 'orders/history.html', {'orders': orders})
+
+
+@ratelimit(key='ip', rate='10/h', method='POST', block=True)
+def review(request, token):
+    """One review per paid order. The signed link is the whole authorization."""
+    try:
+        reference = review_signer.unsign(token)
+    except BadSignature:
+        raise Http404
+    order = get_object_or_404(Order, reference=reference, status=Order.Status.PAID)
+    existing = Review.objects.filter(order=order).first()
+    form = ReviewForm(request.POST or None, initial={'name': order.full_name.split(' ')[0]})
+
+    if request.method == 'POST' and not existing and form.is_valid():
+        # get_or_create, so a double tap cannot crash on the one-per-order rule.
+        saved, created = Review.objects.get_or_create(order=order, defaults=form.cleaned_data)
+        if created:
+            emails.notify_review(saved)
+        return redirect(request.path)
+
+    return render(request, 'orders/review.html', {'form': form, 'review': existing})
 
 
 @ratelimit(key='ip', rate='120/m', method='POST', block=True)

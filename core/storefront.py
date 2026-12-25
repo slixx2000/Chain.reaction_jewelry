@@ -4,12 +4,14 @@ The admin reports these placements back to the shop owner, so this must stay
 the single definition — two copies would drift and the admin would start lying
 about where a piece appears.
 """
-from django.db.models import Q, Sum
+from django.db.models import Avg, Count, Q, Sum
 
 from item.models import Item
+from orders.models import Review
 
 NEW_ARRIVAL_LIMIT = 8
 BEST_SELLER_LIMIT = 4
+REVIEW_LIMIT = 3
 
 
 def available_items():
@@ -30,6 +32,15 @@ def best_sellers(limit=BEST_SELLER_LIMIT):
         .filter(sold_count__gt=0)
         .order_by('-sold_count')[:limit]
     )
+
+
+def reviews(limit=REVIEW_LIMIT):
+    """The shop's rating, and the newest reviews that say something."""
+    approved = Review.objects.filter(is_approved=True)
+    return {
+        **approved.aggregate(average=Avg('rating'), count=Count('pk')),
+        'latest': approved.exclude(comment='')[:limit],
+    }
 
 
 def placements():

@@ -11,10 +11,11 @@ label above its rule. Expects `form`.
 {% endif %}
 
 {% for field in form %}
-    <div>
-        <label for="{{ field.id_for_label }}" class="caps text-ivory/60 block mb-2">
+    {# A group of radios is one question, so it needs a legend rather than a label. #}
+    {% if field.use_fieldset %}<fieldset>{% else %}<div>{% endif %}
+        <{% if field.use_fieldset %}legend{% else %}label for="{{ field.id_for_label }}"{% endif %} class="caps text-ivory/60 block mb-2">
             {{ field.label }}{% if field.field.required %} <span class="text-antique">*</span>{% endif %}
-        </label>
+        </{% if field.use_fieldset %}legend{% else %}label{% endif %}>
         {{ field }}
         {% for error in field.errors %}
             <p class="text-sm text-burgundy-light mt-2">{{ error }}</p>
@@ -22,5 +23,5 @@ label above its rule. Expects `form`.
         {% if field.help_text %}
             <p class="text-xs text-ivory/60 mt-2 leading-relaxed">{{ field.help_text|safe }}</p>
         {% endif %}
-    </div>
+    {% if field.use_fieldset %}</fieldset>{% else %}</div>{% endif %}
 {% endfor %}

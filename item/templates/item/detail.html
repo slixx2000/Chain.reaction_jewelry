@@ -76,22 +76,18 @@
           <p class="text-ivory-dim leading-relaxed whitespace-pre-line mb-10">{{ item.description }}</p>
         {% endif %}
 
-        {% if item.material or item.size %}
-          <dl class="text-sm border-t border-ivory/15 pt-6 space-y-3 mb-10">
-            {% if item.material %}
-              <div class="flex justify-between gap-4">
-                <dt class="caps text-ivory/60">Material</dt>
-                <dd class="text-ivory-dim text-right">{{ item.material }}</dd>
-              </div>
-            {% endif %}
-            {% if item.size %}
-              <div class="flex justify-between gap-4">
-                <dt class="caps text-ivory/60">Size</dt>
-                <dd class="text-ivory-dim text-right">{{ item.size }}</dd>
-              </div>
-            {% endif %}
-          </dl>
-        {% endif %}
+        <dl class="text-sm border-t border-ivory/15 pt-6 space-y-3 mb-10">
+          {% if item.material %}
+            <div class="flex justify-between gap-4">
+              <dt class="caps text-ivory/60">Material</dt>
+              <dd class="text-ivory-dim text-right">{{ item.material }}</dd>
+            </div>
+          {% endif %}
+          <div class="flex justify-between gap-4">
+            <dt class="caps text-ivory/60">Size</dt>
+            <dd class="text-ivory-dim text-right">{% if item.size %}{{ item.size }}. {% endif %}<a href="{% url 'core:size_guide' %}" class="text-antique hover:underline">Size guide</a></dd>
+          </div>
+        </dl>
 
         {% if item.created_by == request.user %}
           <div class="border border-ivory/20 p-5 mb-8">
@@ -148,6 +144,10 @@
         </dl>
       </div>
     </div>
+
+    {% if reviews.count %}
+      <section class="mt-24 md:mt-40">{% include 'core/_reviews.html' %}</section>
+    {% endif %}
 
     {% if related_items %}
       <section class="mt-24 md:mt-40">
