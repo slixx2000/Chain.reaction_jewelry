@@ -311,7 +311,7 @@ LOGGING = {
 }
 
 # Shown on the legal pages. Bump it whenever you change their wording.
-LEGAL_UPDATED = os.environ.get('LEGAL_UPDATED', '10 August 2026')
+LEGAL_UPDATED = os.environ.get('LEGAL_UPDATED', '25 December 2026')
 
 # ── Error monitoring ──────────────────────────────────────────────────────────
 SENTRY_DSN = os.environ.get('SENTRY_DSN', '')

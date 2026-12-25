@@ -271,6 +271,7 @@ class ProductDetailTests(TestCase):
 
     def test_material_and_size_show_only_when_filled_in(self):
         self.assertNotContains(self.page(), 'Material')
+        self.assertContains(self.page(), reverse('core:size_guide'))
         self.item.material, self.item.size = 'Stainless steel', 'Ring size 9'
         self.item.save()
         self.assertContains(self.page(), 'Stainless steel')

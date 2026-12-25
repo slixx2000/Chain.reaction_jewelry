@@ -208,6 +208,13 @@
 </section>
 {% endif %}
 
+<!-- ============ Reviews ============ -->
+{% if reviews.count %}
+<section class="px-5 sm:px-8 py-20 md:py-32 border-t border-ivory/10">
+  <div class="reveal max-w-7xl mx-auto">{% include 'core/_reviews.html' %}</div>
+</section>
+{% endif %}
+
 <!-- ============ 4. Story — split, image bleeds to the edge ============ -->
 <section class="border-t border-ivory/10">
   <div class="grid grid-cols-1 md:grid-cols-2">

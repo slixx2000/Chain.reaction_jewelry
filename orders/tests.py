@@ -17,7 +17,7 @@ from item.models import Category, Item
 from orders import bila, services
 from django.core.mail import EmailMultiAlternatives
 from orders.emails import notify_seller, send_order_emails, send_receipt
-from orders.models import Order
+from orders.models import Order, Review
 
 SECRET = 'whsec_test'
 
@@ -643,3 +643,54 @@ class MailConnectionTests(TestCase):
         with patch('orders.emails.get_connection', side_effect=OSError('no route')):
             send_order_emails(self.order)
         self.assertEqual(len(mail.outbox), 2)
+
+
+class ReviewTests(TestCase):
+    def setUp(self):
+        self.order = Order.objects.create(
+            full_name='Thandi Banda', phone='260977123456', operator='airtel',
+            delivery_address='Lusaka', total=Decimal('100.00'),
+            status=Order.Status.PAID, paid_at=timezone.now())
+
+    def send(self, **data):
+        return self.client.post(self.order.review_path, {'rating': 4, 'comment': 'Lovely', 'name': 'Thandi', **data})
+
+    @override_settings(ORDER_NOTIFY_EMAILS=['shop@example.com'])
+    def test_a_review_waits_for_approval_then_shows(self):
+        # A fresh client: the link must work for a guest on another device.
+        self.assertContains(self.client.get(self.order.review_path), 'value="Thandi"')
+        self.assertRedirects(self.send(), self.order.review_path)
+        self.assertIn('4-star', mail.outbox[0].subject)
+        self.assertNotContains(self.client.get(reverse('core:index')), 'Lovely')
+
+        Review.objects.update(is_approved=True)
+        item = Item.objects.create(category=Category.objects.create(name='Rings'), name='Band', price=1)
+        for url in (reverse('core:index'), item.get_absolute_url()):
+            self.assertContains(self.client.get(url), 'Lovely')
+            self.assertContains(self.client.get(url), 'from 1 paid order')
+
+    def test_one_review_per_order(self):
+        self.send()
+        self.send(comment='Changed my mind')
+        self.assertEqual(Review.objects.get().comment, 'Lovely')
+
+    def test_only_a_signed_link_to_a_paid_order_works(self):
+        forged = reverse('orders:review', args=[f'{self.order.reference}:forged'])
+        self.assertEqual(self.client.get(forged).status_code, 404)
+        Order.objects.update(status=Order.Status.PENDING)
+        self.assertEqual(self.send().status_code, 404)
+        self.assertFalse(Review.objects.exists())
+
+    def test_rating_must_be_one_to_five(self):
+        for rating in ('', 0, 6, 'x'):
+            self.assertEqual(self.send(rating=rating).status_code, 200)
+        self.assertFalse(Review.objects.exists())
+
+    def test_admin_offers_the_link_and_shows_reviews(self):
+        self.send()
+        self.client.force_login(User.objects.create_superuser('owner'))
+        page = self.client.get(reverse('admin:orders_order_change', args=[self.order.pk]))
+        self.assertContains(page, 'https://wa.me/260977123456')
+        self.assertContains(self.client.get(reverse('admin:orders_review_changelist')), 'Lovely')
+        change = reverse('admin:orders_review_change', args=[Review.objects.get().pk])
+        self.assertContains(self.client.get(change), 'Show on the site')

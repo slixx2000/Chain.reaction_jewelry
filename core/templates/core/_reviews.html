@@ -1,0 +1,25 @@
+{% comment %}
+Buyers' reviews of the shop. Expects `reviews` from storefront.reviews(); draws
+nothing until one has been approved.
+{% endcomment %}
+{% if reviews.count %}
+<div class="flex flex-wrap items-end justify-between gap-4 mb-10">
+  <div>
+    <p class="caps text-antique mb-4">From buyers</p>
+    <h2 class="font-display text-3xl sm:text-4xl md:text-5xl">How we did.</h2>
+  </div>
+  <p class="text-sm text-ivory-dim">
+    <span class="font-display text-2xl text-antique">{{ reviews.average|floatformat:1 }}</span>
+    out of 5, from {{ reviews.count }} paid order{{ reviews.count|pluralize }}
+  </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-gutter">
+  {% for review in reviews.latest %}
+    <figure class="border-t border-ivory/20 pt-6">
+      <p role="img" aria-label="{{ review.rating }} out of 5 stars" class="text-antique tracking-widest mb-4">{{ review.stars }}</p>
+      <blockquote class="text-ivory leading-relaxed break-words whitespace-pre-line">{{ review.comment }}</blockquote>
+      <figcaption class="text-sm text-ivory/60 mt-4">{{ review.name }}, {{ review.created_at|date:"F Y" }}</figcaption>
+    </figure>
+  {% endfor %}
+</div>
+{% endif %}

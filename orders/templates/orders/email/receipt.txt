@@ -18,6 +18,8 @@ We'll be in touch shortly to arrange delivery.
 
 Track this order: {{ order_url }}
 
+Once it arrives, tell us how we did: {{ review_url }}
+
 Questions? Reply to this email, or write to {{ shop_email }}.
 
 Chain Reaction

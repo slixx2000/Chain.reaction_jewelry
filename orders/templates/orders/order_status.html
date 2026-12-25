@@ -29,6 +29,7 @@
           receipt is on its way to {{ order.email }}{% endif %}.
         </p>
         <p class="mt-4 text-ivory-dim">{% include 'core/_delivery.txt' %}</p>
+        <p class="mt-4 text-ivory-dim">Once it arrives, <a href="{{ order.review_path }}" class="text-antique hover:underline">tell us how we did</a>.</p>
 
       {% elif order.status == 'failed' %}
         <p class="caps text-burgundy-light mb-4">Not completed</p>

@@ -1,7 +1,9 @@
 import uuid
 
 from django.contrib.auth.models import User
+from django.core.signing import Signer
 from django.db import models
+from django.urls import reverse
 
 from item.models import Item
 
@@ -9,6 +11,11 @@ from item.models import Item
 def new_reference():
     """Bila requires ^[a-zA-Z0-9._-]+$ — keep it to that alphabet."""
     return f'CR-{uuid.uuid4().hex[:12].upper()}'
+
+
+# Proves a review link came from us. Guests open it days later on any device, so
+# it cannot lean on the session the way the order page does.
+review_signer = Signer(salt='order-review')
 
 
 class Order(models.Model):
@@ -50,6 +57,10 @@ class Order(models.Model):
     def is_settled(self):
         return self.status in {self.Status.PAID, self.Status.FAILED, self.Status.CANCELLED}
 
+    @property
+    def review_path(self):
+        return reverse('orders:review', args=[review_signer.sign(self.reference)])
+
 
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, related_name='items', on_delete=models.CASCADE)
@@ -67,3 +78,25 @@ class OrderItem(models.Model):
     @property
     def subtotal(self):
         return self.price * self.quantity
+
+
+class Review(models.Model):
+    """What a buyer thought of the shop. Not of the piece: that is one of a kind
+    and already gone, so a rating on it would help nobody."""
+
+    order = models.OneToOneField(Order, related_name='review', on_delete=models.CASCADE)
+    rating = models.PositiveSmallIntegerField()
+    comment = models.TextField(max_length=500, blank=True)
+    name = models.CharField(max_length=60)
+    is_approved = models.BooleanField('show on the site', default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ('-created_at',)
+
+    def __str__(self):
+        return f'{self.rating}/5 from {self.name}'
+
+    @property
+    def stars(self):
+        return '★' * self.rating + '☆' * (5 - self.rating)

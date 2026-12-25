@@ -9,7 +9,7 @@ from .storefront import available_items
 class PageSitemap(Sitemap):
     def items(self):
         return ['core:index', 'item:items', 'core:contact', 'core:delivery',
-                'core:returns', 'core:terms', 'core:privacy']
+                'core:size_guide', 'core:returns', 'core:terms', 'core:privacy']
 
     def location(self, name):
         return reverse(name)

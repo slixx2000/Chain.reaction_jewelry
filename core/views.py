@@ -28,6 +28,7 @@ def index(request):
         # The whole catalogue, not just the slice shown above.
         'available_count': storefront.available_items().count(),
         'best_sellers': storefront.best_sellers(),
+        'reviews': storefront.reviews(),
         'categories': Category.objects.annotate(
             available_count=Count('items', filter=Q(items__is_sold=False))
         ).filter(available_count__gt=0),
@@ -48,7 +49,7 @@ def contact(request):
 
 
 def legal(request, page):
-    """Terms, privacy, returns and delivery — static copy with a shared shell."""
+    """Terms, privacy, returns, delivery and sizes — static copy with a shared shell."""
     return render(request, f'core/{page}.html', {
         'contact_email': settings.REPLY_TO_EMAIL or (
             settings.ORDER_NOTIFY_EMAILS[0] if settings.ORDER_NOTIFY_EMAILS

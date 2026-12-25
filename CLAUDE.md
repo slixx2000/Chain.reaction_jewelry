@@ -93,6 +93,11 @@ the request: never hard-code it.
 once per page rather than once per row; never cache that on the ModelAdmin
 instance, which is a long-lived singleton shared across threads.
 
+`orders.Review` rates the **shop**, never a piece: a piece is one of a kind, so nobody
+could buy it after reading. One per paid order, through the signed `Order.review_path`
+link, hidden until approved in the admin, read through `storefront.reviews()`. Do not
+put the average in the product JSON-LD; Google bars a shop's reviews of itself.
+
 ### Payment flow (orders app)
 
 `orders/bila.py` is the only place that talks HTTP to Bila; `orders/services.py`

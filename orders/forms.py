@@ -1,8 +1,9 @@
 from django import forms
+from django.utils.html import format_html
 
-from core.forms import INPUT
+from core.forms import INPUT, StyledFormMixin
 from . import bila
-from .models import Order
+from .models import Order, Review
 
 
 class CheckoutForm(forms.ModelForm):
@@ -42,3 +43,26 @@ class CheckoutForm(forms.ModelForm):
     @property
     def operator(self):
         return bila.detect_operator(self.cleaned_data['phone'])
+
+
+class ReviewForm(StyledFormMixin, forms.ModelForm):
+    # Drawn as stars by the .rating styles in orders/review.html.
+    rating = forms.TypedChoiceField(
+        label='How did we do?', coerce=int,
+        choices=[(n, format_html('<span aria-hidden="true">★</span><span class="sr-only">{} out of 5</span>', n))
+                 for n in range(1, 6)],
+        widget=forms.RadioSelect(attrs={'class': 'rating'}),
+        error_messages={'required': 'Tap a star to rate us.'},
+    )
+
+    class Meta:
+        model = Review
+        fields = ('rating', 'comment', 'name')
+        widgets = {
+            'comment': forms.Textarea(attrs={
+                'class': INPUT + ' resize-none', 'rows': '4',
+                'placeholder': 'The piece, the delivery, anything we should do better',
+            }),
+        }
+        labels = {'comment': 'Tell us more (optional)', 'name': 'Your name'}
+        help_texts = {'name': 'Shown next to your review. A first name is enough.'}

@@ -1,0 +1,74 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Size guide{% endblock %}
+{% block description %}How to measure for a ring, chain or bracelet at home, with ring sizes in millimetres.{% endblock %}
+{% block main_class %}{% endblock %}
+
+{% block content %}
+<div class="px-5 sm:px-8 py-16 sm:py-24">
+  <div class="max-w-2xl mx-auto">
+    <h1 class="font-display text-4xl sm:text-5xl mb-6">Size guide</h1>
+    <p class="text-ivory-dim mb-10 max-w-lg">All you need is a ruler and a strip of paper.</p>
+    <div class="space-y-14 text-ivory-dim leading-relaxed">
+      <section>
+        <h2 class="font-display text-2xl text-ivory mb-3">Rings</h2>
+        <p class="mb-3">
+          <strong class="text-ivory">With a ring that fits:</strong> measure straight across the
+          inside, edge to edge, and match it to “Across”.
+        </p>
+        <p class="mb-6">
+          <strong class="text-ivory">Without one:</strong> wrap the paper around your finger, mark where
+          it meets, and measure that length. Match it to “Around”. Make sure it slides over
+          your knuckle, and measure in the evening, when fingers are at their largest.
+        </p>
+        {# US size to inside diameter: 11.63 mm + 0.8128 mm per size. #}
+        <table class="w-full text-sm text-left">
+          <thead class="caps text-ivory/60"><tr class="border-b border-ivory/20"><th scope="col" class="py-3 pr-4 font-normal">US size</th><th scope="col" class="py-3 text-right font-normal">Across</th><th scope="col" class="py-3 text-right font-normal">Around</th></tr></thead>
+          <tbody>
+            <tr class="border-b border-ivory/10"><td class="py-3 pr-4 text-ivory">5</td><td class="py-3 text-right">15.7 mm</td><td class="py-3 text-right">49.3 mm</td></tr>
+            <tr class="border-b border-ivory/10"><td class="py-3 pr-4 text-ivory">6</td><td class="py-3 text-right">16.5 mm</td><td class="py-3 text-right">51.9 mm</td></tr>
+            <tr class="border-b border-ivory/10"><td class="py-3 pr-4 text-ivory">7</td><td class="py-3 text-right">17.3 mm</td><td class="py-3 text-right">54.4 mm</td></tr>
+            <tr class="border-b border-ivory/10"><td class="py-3 pr-4 text-ivory">8</td><td class="py-3 text-right">18.1 mm</td><td class="py-3 text-right">57.0 mm</td></tr>
+            <tr class="border-b border-ivory/10"><td class="py-3 pr-4 text-ivory">9</td><td class="py-3 text-right">18.9 mm</td><td class="py-3 text-right">59.5 mm</td></tr>
+            <tr class="border-b border-ivory/10"><td class="py-3 pr-4 text-ivory">10</td><td class="py-3 text-right">19.8 mm</td><td class="py-3 text-right">62.1 mm</td></tr>
+            <tr class="border-b border-ivory/10"><td class="py-3 pr-4 text-ivory">11</td><td class="py-3 text-right">20.6 mm</td><td class="py-3 text-right">64.6 mm</td></tr>
+            <tr class="border-b border-ivory/10"><td class="py-3 pr-4 text-ivory">12</td><td class="py-3 text-right">21.4 mm</td><td class="py-3 text-right">67.2 mm</td></tr>
+            <tr class="border-b border-ivory/10"><td class="py-3 pr-4 text-ivory">13</td><td class="py-3 text-right">22.2 mm</td><td class="py-3 text-right">69.7 mm</td></tr>
+          </tbody>
+        </table>
+        <p class="mt-6 text-sm">Between two sizes? Take the larger one.</p>
+      </section>
+
+      <section>
+        <h2 class="font-display text-2xl text-ivory mb-3">Chains</h2>
+        <p class="mb-6">
+          Measure one you already wear, clasp to clasp. This is where each length sits on
+          most people; on a wider neck it sits higher.
+        </p>
+        <table class="w-full text-sm text-left">
+          <thead class="caps text-ivory/60"><tr class="border-b border-ivory/20"><th scope="col" class="py-3 pr-4 font-normal">Length</th><th scope="col" class="py-3 text-right font-normal">Where it sits</th></tr></thead>
+          <tbody>
+            <tr class="border-b border-ivory/10"><td class="py-3 pr-4 text-ivory">40 cm</td><td class="py-3 text-right">Base of the neck</td></tr>
+            <tr class="border-b border-ivory/10"><td class="py-3 pr-4 text-ivory">45 cm</td><td class="py-3 text-right">On the collarbone</td></tr>
+            <tr class="border-b border-ivory/10"><td class="py-3 pr-4 text-ivory">50 cm</td><td class="py-3 text-right">Just below the collarbone</td></tr>
+            <tr class="border-b border-ivory/10"><td class="py-3 pr-4 text-ivory">55 cm</td><td class="py-3 text-right">Upper chest</td></tr>
+            <tr class="border-b border-ivory/10"><td class="py-3 pr-4 text-ivory">60 cm</td><td class="py-3 text-right">Middle of the chest</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2 class="font-display text-2xl text-ivory mb-3">Bracelets</h2>
+        <p>
+          Wrap the paper around your wrist, just below the bone, and measure it. Add
+          1.5 cm for a close fit or 2 cm for a loose one. That is the bracelet length to look for.
+        </p>
+      </section>
+    </div>
+
+    <a href="{% include 'core/_whatsapp.txt' %}" class="inline-block mt-14 caps px-10 py-4 border border-ivory/40 text-ivory hover:bg-ivory hover:text-obsidian transition-colors">
+      Not sure? Ask us
+    </a>
+  </div>
+</div>
+{% endblock %}

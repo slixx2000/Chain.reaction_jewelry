@@ -30,6 +30,7 @@ def _context(order):
         'order': order,
         'lines': list(order.items.all()),
         'order_url': _absolute(reverse('orders:status', args=[order.reference])),
+        'review_url': _absolute(order.review_path),
         'admin_url': _absolute(reverse('admin:orders_order_change', args=[order.pk])),
         'shop_email': reply_to_address(),
     }
@@ -134,4 +135,17 @@ def notify_seller(order, connection=None, already_sold=()):
         reply_to=[order.email] if order.email else None,
         what=f'seller notification for {order.reference}',
         connection=connection,
+    )
+
+
+def notify_review(review):
+    """Tell the shop a review is waiting, since it stays hidden until approved."""
+    return _send(
+        subject=f'New {review.rating}-star review to approve',
+        to=settings.ORDER_NOTIFY_EMAILS,
+        text_body=(f'{review.stars}  {review.name}, order {review.order.reference}\n\n'
+                   f'{review.comment or "(no comment)"}\n\n'
+                   'Tick "show on the site" to publish it: '
+                   + _absolute(reverse('admin:orders_review_change', args=[review.pk]))),
+        what=f'review notice for {review.order.reference}',
     )

@@ -10,7 +10,7 @@ from django.utils.safestring import mark_safe
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_POST
 
-from core import images
+from core import images, storefront
 from .models import Item, Category
 from .forms import ItemForm
 
@@ -85,6 +85,7 @@ def detail(request, pk):
         'item': item,
         'photos': photos,
         'structured_data': structured_data(request, item, photos),
+        'reviews': storefront.reviews(),
         'related_items': related_items,
     })
 
